@@ -85,9 +85,18 @@
 			class="mt-4 ml-auto"
 			onclick={() => (creatingUnder = creatingUnder === null ? undefined : null)}
 			size="sm"
+			disabled={data.schoolYearId === null}
 			variant="secondary">Ajouter une racine</Button
 		>
 	</div>
+	{#if data.schoolYearId === null}
+		<p
+			class="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200"
+		>
+			Aucune année scolaire n’est disponible. Créez ou ouvrez une année scolaire avant d’ajouter un
+			budget.
+		</p>
+	{/if}
 
 	{#snippet budgetForm(parentId: number | null, node: (typeof data.tree)[number] | null)}
 		<form
@@ -95,10 +104,12 @@
 			action={node ? '?/update' : '?/create'}
 			method="POST"
 			use:enhance={() =>
-				({ update }) => {
-					editing = null;
-					creatingUnder = undefined;
-					return update();
+				async ({ result, update }) => {
+					if (result.type === 'success') {
+						editing = null;
+						creatingUnder = undefined;
+					}
+					await update();
 				}}
 		>
 			{#if node}
