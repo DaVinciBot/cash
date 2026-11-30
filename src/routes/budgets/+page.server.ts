@@ -14,7 +14,11 @@ import type { Actions, PageServerLoad } from './$types';
 // supprimer un budget qui porte quelque chose.
 
 function budgetId(form: FormData, key = 'id'): number | null {
-	const id = Number(form.get(key));
+	const raw = text(form, key);
+	if (!/^[1-9]\d*$/.test(raw)) {
+		return null;
+	}
+	const id = Number(raw);
 	return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
@@ -42,6 +46,7 @@ export const actions: Actions = {
 	create: async ({ locals, request }) => {
 		const form = await request.formData();
 		const name = text(form, 'name');
+		const rawParent = text(form, 'parent_id');
 		const parentId = budgetId(form, 'parent_id');
 		const schoolYearId = budgetId(form, 'school_year_id');
 		const rawAmount = text(form, 'amount_ttc');
@@ -51,10 +56,46 @@ export const actions: Actions = {
 			return fail(400, { message: 'Le nom du budget est obligatoire.' });
 		}
 		if (schoolYearId === null) {
-			return fail(400, { message: 'Année scolaire invalide.' });
+			return fail(400, {
+				message:
+					'Aucune année scolaire valide n’est sélectionnée. Actualisez la page puis réessayez.'
+			});
 		}
-		if (amount !== null && (!Number.isFinite(amount) || amount < 0)) {
-			return fail(400, { message: 'Le montant doit être positif.' });
+		if (rawParent !== '' && parentId === null) {
+			return fail(400, { message: 'Le budget parent sélectionné est invalide.' });
+		}
+		if (amount !== null && (!Number.isFinite(amount) || amount <= 0)) {
+			return fail(400, { message: 'Le montant doit être supérieur à zéro.' });
+		}
+		if (parentId !== null) {
+			const { data: parent, error: parentError } = await locals.supabase
+				.schema('cash')
+				.from('budgets')
+				.select('id, school_year_id, amount_ttc, archived_at')
+				.eq('id', parentId)
+				.maybeSingle();
+
+			if (parentError) {
+				return fail(400, {
+					message: await rejection(
+						locals.supabase,
+						parentError,
+						"Le budget parent n'a pas pu être vérifié.",
+						{ entityType: 'budget', entityId: parentId }
+					)
+				});
+			}
+			if (
+				!parent ||
+				parent.school_year_id !== schoolYearId ||
+				parent.archived_at !== null ||
+				parent.amount_ttc !== null
+			) {
+				return fail(400, {
+					message:
+						'Le budget parent doit être actif, appartenir à la même année scolaire et ne pas porter de montant.'
+				});
+			}
 		}
 
 		const { error } = await locals.supabase.schema('cash').from('budgets').insert({
@@ -66,9 +107,14 @@ export const actions: Actions = {
 
 		if (error) {
 			return fail(400, {
-				message: await rejection(locals.supabase, error, "Ce budget n'a pas pu être créé.", {
-					entityType: 'budget'
-				})
+				message: await rejection(
+					locals.supabase,
+					error,
+					error.code === '23503'
+						? "L'année scolaire ou le budget parent n'existe plus. Actualisez la page puis réessayez."
+						: "Ce budget n'a pas pu être créé. Vérifiez le nom, l'année scolaire et le montant saisis.",
+					{ entityType: 'budget' }
+				)
 			});
 		}
 		return { saved: 'budget' };
@@ -90,8 +136,8 @@ export const actions: Actions = {
 		if (name.length === 0) {
 			return fail(400, { message: 'Le nom du budget est obligatoire.' });
 		}
-		if (amount !== null && (!Number.isFinite(amount) || amount < 0)) {
-			return fail(400, { message: 'Le montant doit être positif.' });
+		if (amount !== null && (!Number.isFinite(amount) || amount <= 0)) {
+			return fail(400, { message: 'Le montant doit être supérieur à zéro.' });
 		}
 
 		const parentId = rawParent === '' ? null : Number(rawParent);
