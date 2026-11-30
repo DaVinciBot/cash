@@ -125,4 +125,14 @@ describe('panier de création de commande', () => {
 
 		expect(normalise(target.textContent)).toContain('Total : 0,00 €');
 	});
+
+	it('permet une ligne sans tag pour les achats non techniques', () => {
+		const target = mountPage();
+
+		expect(target.textContent).toContain('Tags (facultatifs)');
+		expect(target.textContent).toContain(
+			'Laissez vide pour les achats non techniques ou transverses.'
+		);
+		expect(target.querySelector<HTMLInputElement>('input[name="tags"]')?.value).toBe('[]');
+	});
 });
