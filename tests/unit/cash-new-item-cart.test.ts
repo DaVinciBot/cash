@@ -31,14 +31,22 @@ const data = {
 	partnerships: []
 };
 
-function mountPage() {
+function mountPage(
+	partnerships: {
+		id: number;
+		name: string;
+		domains: string[];
+		notes: string | null;
+		schoolYearLabel: string;
+	}[] = []
+) {
 	const target = document.createElement('div');
 	document.body.appendChild(target);
 	const instance = mount(NewItemPage, {
 		target,
 		// Le composant ne lit que `data` et `form` ; le typage complet de PageData
 		// n'apporte rien au test et masquerait la régression derrière du bruit.
-		props: { data, form: null } as never
+		props: { data: { ...data, partnerships }, form: null } as never
 	});
 	flushSync();
 	cleanup = () => {
@@ -124,5 +132,39 @@ describe('panier de création de commande', () => {
 		fill(target, 'unit_price_ttc', '');
 
 		expect(normalise(target.textContent)).toContain('Total : 0,00 €');
+	});
+
+	it('affiche les avantages du partenaire correspondant au domaine du lien', () => {
+		const target = mountPage([
+			{
+				id: 1,
+				name: 'Mouser',
+				domains: ['mouser'],
+				notes: '15 % de remise sur le catalogue',
+				schoolYearLabel: '2026–2027'
+			}
+		]);
+		fill(target, 'link', 'https://eu.mouser.com/catalog');
+
+		expect(target.textContent).toContain('Partenaire : Mouser');
+		expect(target.textContent).toContain('15 % de remise sur le catalogue');
+		expect(target.querySelector('button[aria-label="Avantages chez Mouser"]')).not.toBeNull();
+	});
+
+	it('affiche les avantages de tous les partenaires sans exiger de lien correspondant', () => {
+		const target = mountPage([
+			{
+				id: 1,
+				name: 'Mouser',
+				domains: ['mouser'],
+				notes: '15 % de remise sur le catalogue',
+				schoolYearLabel: '2026–2027'
+			}
+		]);
+
+		expect(target.textContent).toContain('Profitez des avantages négociés');
+		expect(target.textContent).toContain('15 % de remise sur le catalogue');
+		expect(target.textContent).toContain('2026–2027');
+		expect(target.querySelector<HTMLInputElement>('input[name="link"]')?.value).toBe('');
 	});
 });

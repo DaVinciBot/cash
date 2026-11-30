@@ -115,18 +115,41 @@ export const load: PageServerLoad = async ({ depends, locals }) => {
 		)
 	);
 
-	// CMD-F-05 : inciter à passer par les partenaires. Les domaines servent déjà à
-	// reconnaître un partenariat dans un lien (TRESO-F-12) ; les afficher ici
-	// suffit à orienter la saisie, sans moteur de suggestion (CMD-F-07, jalon 9).
-	const { data: partnerships } = schoolYear
-		? await locals.supabase
-				.schema('cash')
-				.from('partnerships')
-				.select('name, domains')
-				.eq('school_year_id', schoolYear.id)
-				.is('archived_at', null)
-				.order('name')
-		: { data: [] };
+	// Les partenaires sont annuels : montrer toutes les fiches non archivées,
+	// et leur année, évite de masquer les accords encore consultables d'autres
+	// exercices. Les partenaires de l'année courante passent en premier pour la
+	// reconnaissance contextuelle d'un lien marchand.
+	const [
+		{ data: partnershipRows, error: partnershipError },
+		{ data: schoolYearRows, error: schoolYearError }
+	] = await Promise.all([
+		locals.supabase
+			.schema('cash')
+			.from('partnerships')
+			.select('id, name, domains, notes, school_year_id')
+			.is('archived_at', null)
+			.order('name'),
+		locals.supabase.schema('cash').from('school_years').select('id, label')
+	]);
+
+	if (partnershipError || schoolYearError) {
+		error(500, "Les partenariats n'ont pas pu être chargés.");
+	}
+
+	const schoolYearLabels = new Map((schoolYearRows ?? []).map((year) => [year.id, year.label]));
+	const partnerships = (partnershipRows ?? [])
+		.map((partnership) => ({
+			id: partnership.id,
+			name: partnership.name,
+			domains: partnership.domains,
+			notes: partnership.notes,
+			schoolYearLabel: schoolYearLabels.get(partnership.school_year_id) ?? 'Année inconnue',
+			isCurrentYear: partnership.school_year_id === schoolYear?.id
+		}))
+		.sort(
+			(a, b) =>
+				Number(b.isCurrentYear) - Number(a.isCurrentYear) || a.name.localeCompare(b.name, 'fr')
+		);
 
 	return {
 		projects: projects.map((p, i) => ({
@@ -136,7 +159,7 @@ export const load: PageServerLoad = async ({ depends, locals }) => {
 		})),
 		memberCampus,
 		schoolYear,
-		partnerships: partnerships ?? []
+		partnerships
 	};
 };
 

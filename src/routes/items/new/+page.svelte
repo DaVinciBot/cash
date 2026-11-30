@@ -103,6 +103,20 @@
 		line.tags = line.tags.includes(tag) ? line.tags.filter((t) => t !== tag) : [...line.tags, tag];
 	}
 
+	function matchingPartner(link: string) {
+		try {
+			const labels = new URL(link).hostname
+				.toLowerCase()
+				.replace(/^www\./, '')
+				.split('.');
+			return data.partnerships.find((partner) =>
+				partner.domains.some((domain) => labels.includes(domain.toLowerCase()))
+			);
+		} catch {
+			return undefined;
+		}
+	}
+
 	const euro = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
 </script>
 
@@ -125,14 +139,43 @@
 		</p>
 	{:else}
 		{#if data.partnerships.length > 0}
-			<!-- CMD-F-05 : recommander les partenaires, sans jamais contraindre. -->
-			<p
-				class="mb-4 rounded-lg bg-sky-500/10 px-4 py-3 text-sm text-sky-200 ring-1 ring-sky-500/25"
-			>
-				Passez en priorité par nos partenaires :
-				<span class="font-medium">{data.partnerships.map((p) => p.name).join(', ')}</span>. Les
-				remises et enveloppes négociées ne s'appliquent que chez eux.
-			</p>
+			<details class="border-rule-strong bg-blue-gray/15 mb-4 overflow-hidden rounded-xl border">
+				<summary
+					class="hover:bg-blue-gray/25 focus-visible:ring-light-blue/60 flex cursor-pointer list-none items-center gap-3 px-4 py-3 transition-colors focus:outline-none focus-visible:ring-2"
+				>
+					<span
+						class="border-rule-strong bg-dark-blue/60 text-light-blue flex size-9 shrink-0 items-center justify-center rounded-lg border text-lg font-bold"
+						aria-hidden="true">%</span
+					>
+					<span class="min-w-0 flex-1">
+						<span class="block text-sm font-semibold text-white">
+							Profitez des avantages négociés
+							<span
+								class="ml-1 rounded-full bg-sky-500/15 px-2 py-0.5 align-middle text-xs font-medium text-sky-300 ring-1 ring-sky-500/30"
+							>
+								{data.partnerships.length}
+							</span>
+						</span>
+						<span class="text-dark-light-blue mt-0.5 block truncate text-xs">
+							{data.partnerships.map((p) => p.name).join(', ')}
+						</span>
+					</span>
+					<span class="text-light-blue text-s font-medium">Voir les offres</span>
+				</summary>
+				<ul class="border-rule grid gap-2 border-t p-3 sm:grid-cols-2">
+					{#each data.partnerships as partner (partner.id)}
+						<li class="border-rule bg-blue-gray/15 rounded-lg border px-3 py-2">
+							<div class="flex flex-wrap items-baseline justify-between gap-x-3">
+								<h3 class="text-sm font-medium text-white">{partner.name}</h3>
+								<span class="text-dark-light-blue/70 text-xs">{partner.schoolYearLabel}</span>
+							</div>
+							<p class="text-dark-light-blue mt-1 text-sm whitespace-pre-line">
+								{partner.notes || 'Aucun avantage détaillé pour le moment.'}
+							</p>
+						</li>
+					{/each}
+				</ul>
+			</details>
 		{/if}
 
 		{#if form?.message}
@@ -233,6 +276,7 @@
 
 			<div class="space-y-3">
 				{#each lines as line, index (line.id)}
+					{@const partner = matchingPartner(line.link)}
 					<fieldset class="border-rule bg-blue-gray/15 rounded-2xl border p-4 sm:p-5">
 						<legend class="text-dark-light-blue/70 px-2 text-xs">Composant {index + 1}</legend>
 
@@ -256,6 +300,32 @@
 									type="url"
 									bind:value={line.link}
 								/>
+								{#if partner}
+									<div class="mt-1 flex items-center gap-1.5">
+										<span class="text-xs text-emerald-300">
+											Partenaire : {partner.name} · {partner.schoolYearLabel}
+										</span>
+										{#if partner.notes}
+											<span class="group relative inline-flex">
+												<button
+													aria-label={`Avantages chez ${partner.name}`}
+													aria-describedby={`partner-benefits-${line.id}`}
+													class="border-rule-strong text-dark-light-blue focus-visible:ring-light-blue/60 inline-flex size-5 items-center justify-center rounded-full border text-xs hover:text-white focus:outline-none focus-visible:ring-2"
+													type="button"
+												>
+													i
+												</button>
+												<span
+													id={`partner-benefits-${line.id}`}
+													class="border-rule-strong bg-dark-blue text-light-blue absolute top-full left-0 z-20 mt-2 hidden w-64 rounded-lg border p-3 text-xs leading-5 whitespace-pre-line shadow-xl group-focus-within:block group-hover:block"
+													role="tooltip"
+												>
+													{partner.notes}
+												</span>
+											</span>
+										{/if}
+									</div>
+								{/if}
 							</label>
 							<label class="sm:col-span-2">
 								<!-- CMD-F-37 : le membre recopie le prix affiché sur le site, TTC, sans conversion. -->
