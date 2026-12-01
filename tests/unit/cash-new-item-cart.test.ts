@@ -169,4 +169,15 @@ describe('panier de création de commande', () => {
 		flushSync();
 		expect(normalise(target.textContent)).toContain('Reste après ce panier : 40,00 €');
 	});
+
+	// #137 — un achat non technique prend « autre » au lieu d'un pôle au hasard.
+	it('propose le tag « autre » et le transmet avec la ligne', () => {
+		const target = mountPage();
+		expect(target.textContent).toContain('« autre » pour un achat non technique ou transverse.');
+
+		buttonByText(target, 'autre')?.click();
+		flushSync();
+
+		expect(target.querySelector<HTMLInputElement>('input[name="tags"]')?.value).toBe('["autre"]');
+	});
 });

@@ -19,6 +19,11 @@ describe('knownTags', () => {
 	it('écarte les valeurs inconnues et les doublons', () => {
 		expect(knownTags(['info', 'cuisine', 'info', 42, 'méca'])).toEqual(['méca', 'info']);
 	});
+
+	// #137 — un achat non technique a son propre tag au lieu d'un pôle au hasard.
+	it('reconnaît le tag « autre »', () => {
+		expect(knownTags(['autre'])).toEqual(['autre']);
+	});
 });
 
 describe('itemFieldsError', () => {
@@ -40,5 +45,9 @@ describe('itemFieldsError', () => {
 
 	it('valide une saisie complète', () => {
 		expect(itemFieldsError('https://mouser.com', ['élek'])).toBeNull();
+	});
+
+	it('accepte un achat non technique tagué « autre »', () => {
+		expect(itemFieldsError('https://canva.com', ['autre'])).toBeNull();
 	});
 });
