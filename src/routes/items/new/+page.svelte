@@ -4,7 +4,7 @@
 	import { resolve } from '$app/paths';
 	import { CAMPUS_BADGES, type Campus } from '@davincibot/lib';
 	import { ITEM_TAGS, type ItemTag } from '#lib/types/domain.js';
-	import { promoCodesFor } from '#lib/promoCodes.js';
+	import { domainOf, promoCodesFor } from '#lib/promoCodes.js';
 	import { untrack } from 'svelte';
 	import type { ActionData, PageData } from './$types';
 
@@ -114,18 +114,13 @@
 		line.tags = line.tags.includes(tag) ? line.tags.filter((t) => t !== tag) : [...line.tags, tag];
 	}
 
+	// Même rapprochement qu'en base (TRESO-F-12) : `partnerships.domains` contient
+	// des domaines au format de `items.domain`, que `domainOf` reproduit.
 	function matchingPartner(link: string) {
-		try {
-			const labels = new URL(link).hostname
-				.toLowerCase()
-				.replace(/^www\./, '')
-				.split('.');
-			return data.partnerships.find((partner) =>
-				partner.domains.some((domain) => labels.includes(domain.toLowerCase()))
-			);
-		} catch {
-			return undefined;
-		}
+		const domain = domainOf(link);
+		return domain
+			? data.partnerships.find((partner) => partner.domains.includes(domain))
+			: undefined;
 	}
 
 	const euro = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });

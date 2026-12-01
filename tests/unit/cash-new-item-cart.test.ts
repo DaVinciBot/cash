@@ -190,6 +190,26 @@ describe('panier de création de commande', () => {
 		expect(target.querySelector('button[aria-label="Avantages chez Mouser"]')).not.toBeNull();
 	});
 
+	it('rapproche le partenaire par domaine enregistrable, comme items.domain', () => {
+		const target = mountPage({
+			...data,
+			partnerships: [
+				// Un sous-domaine n'est pas le marchand : « eu » ne doit pas l'emporter.
+				{ id: 2, name: 'Faux', domains: ['eu'], notes: null },
+				{ id: 1, name: 'Mouser', domains: ['mouser'], notes: null }
+			]
+		});
+		fill(target, 'link', 'https://eu.mouser.com/catalog');
+		expect(target.textContent).toContain('Partenaire : Mouser');
+		expect(target.textContent).not.toContain('Partenaire : Faux');
+
+		fill(target, 'link', 'https://www.mouser.co.uk/catalog');
+		expect(target.textContent).toContain('Partenaire : Mouser');
+
+		fill(target, 'link', 'https://mouser-avis.example.com');
+		expect(target.textContent).not.toContain('Partenaire :');
+	});
+
 	it('affiche les avantages des partenaires de l’année sans exiger de lien correspondant', () => {
 		const target = mountPage({
 			...data,
