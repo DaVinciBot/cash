@@ -167,7 +167,7 @@
 							{data.partnerships.map((p) => p.name).join(', ')}
 						</span>
 					</span>
-					<span class="text-light-blue text-s font-medium">Voir les offres</span>
+					<span class="text-light-blue shrink-0 text-xs font-medium">Voir les offres</span>
 				</summary>
 				<ul class="border-rule grid gap-2 border-t p-3 sm:grid-cols-2">
 					{#each data.partnerships as partner (partner.id)}
