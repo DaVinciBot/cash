@@ -179,8 +179,7 @@ describe('panier de création de commande', () => {
 					id: 1,
 					name: 'Mouser',
 					domains: ['mouser'],
-					notes: '15 % de remise sur le catalogue',
-					schoolYearLabel: '2026–2027'
+					notes: '15 % de remise sur le catalogue'
 				}
 			]
 		});
@@ -191,7 +190,7 @@ describe('panier de création de commande', () => {
 		expect(target.querySelector('button[aria-label="Avantages chez Mouser"]')).not.toBeNull();
 	});
 
-	it('affiche les avantages de tous les partenaires sans exiger de lien correspondant', () => {
+	it('affiche les avantages des partenaires de l’année sans exiger de lien correspondant', () => {
 		const target = mountPage({
 			...data,
 			partnerships: [
@@ -199,15 +198,13 @@ describe('panier de création de commande', () => {
 					id: 1,
 					name: 'Mouser',
 					domains: ['mouser'],
-					notes: '15 % de remise sur le catalogue',
-					schoolYearLabel: '2026–2027'
+					notes: '15 % de remise sur le catalogue'
 				}
 			]
 		});
 
 		expect(target.textContent).toContain('Profitez des avantages négociés');
 		expect(target.textContent).toContain('15 % de remise sur le catalogue');
-		expect(target.textContent).toContain('2026–2027');
 		expect(target.querySelector<HTMLInputElement>('input[name="link"]')?.value).toBe('');
 	});
 });

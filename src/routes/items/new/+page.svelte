@@ -177,10 +177,7 @@
 				<ul class="border-rule grid gap-2 border-t p-3 sm:grid-cols-2">
 					{#each data.partnerships as partner (partner.id)}
 						<li class="border-rule bg-blue-gray/15 rounded-lg border px-3 py-2">
-							<div class="flex flex-wrap items-baseline justify-between gap-x-3">
-								<h3 class="text-sm font-medium text-white">{partner.name}</h3>
-								<span class="text-dark-light-blue/70 text-xs">{partner.schoolYearLabel}</span>
-							</div>
+							<h3 class="text-sm font-medium text-white">{partner.name}</h3>
 							<p class="text-dark-light-blue mt-1 text-sm whitespace-pre-line">
 								{partner.notes || 'Aucun avantage détaillé pour le moment.'}
 							</p>
@@ -323,7 +320,7 @@
 								{#if partner}
 									<div class="mt-1 flex items-center gap-1.5">
 										<span class="text-xs text-emerald-300">
-											Partenaire : {partner.name} · {partner.schoolYearLabel}
+											Partenaire : {partner.name}
 										</span>
 										{#if partner.notes}
 											<span class="group relative inline-flex">
