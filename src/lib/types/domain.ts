@@ -30,8 +30,11 @@ export const ORDER_STATES = ['pending_treso', 'pending_delivery', 'completed', '
 
 export type OrderState = (typeof ORDER_STATES)[number];
 
-/** Enum cash.item_tag. */
-export const ITEM_TAGS = ['méca', 'info', 'élek'] as const;
+/**
+ * Enum cash.item_tag. « autre » range les achats non techniques ou transverses
+ * (communication, événementiel, administratif) sans les imputer à un pôle (#137).
+ */
+export const ITEM_TAGS = ['méca', 'info', 'élek', 'autre'] as const;
 
 export type ItemTag = (typeof ITEM_TAGS)[number];
 

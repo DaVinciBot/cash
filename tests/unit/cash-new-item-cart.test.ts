@@ -126,6 +126,17 @@ describe('panier de création de commande', () => {
 		expect(normalise(target.textContent)).toContain('Total : 0,00 €');
 	});
 
+	// #137 — un achat non technique prend « autre » au lieu d'un pôle au hasard.
+	it('propose le tag « autre » et le transmet avec la ligne', () => {
+		const target = mountPage();
+		expect(target.textContent).toContain('« autre » pour un achat non technique ou transverse.');
+
+		buttonByText(target, 'autre')?.click();
+		flushSync();
+
+		expect(target.querySelector<HTMLInputElement>('input[name="tags"]')?.value).toBe('["autre"]');
+	});
+
 	it('exige un lien pour chaque composant', () => {
 		const target = mountPage();
 		const link = target.querySelector<HTMLInputElement>('input[name="link"]');

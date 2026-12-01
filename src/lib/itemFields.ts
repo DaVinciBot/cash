@@ -2,7 +2,8 @@
 //
 // Le lien et au moins un tag d'équipe sont obligatoires : sans lien, la
 // trésorerie ne sait pas quoi commander ; sans tag, le pôle concerné (méca,
-// info, élek) ne retrouve pas ses demandes. Le navigateur bloque déjà la saisie,
+// info, élek) ne retrouve pas ses demandes. Un achat qui ne relève d'aucun pôle
+// prend « autre » plutôt qu'un tag au hasard (#137). Le navigateur bloque déjà la saisie,
 // mais le serveur revérifie : un formulaire soumis hors de la page ne doit pas
 // contourner la règle.
 
