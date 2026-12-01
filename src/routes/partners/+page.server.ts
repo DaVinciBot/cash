@@ -43,7 +43,7 @@ export const actions: Actions = {
 		const name = text(form, 'name');
 		const schoolYearId = Number(form.get('school_year_id'));
 		const domains = parseDomains(text(form, 'domains'));
-		const notes = text(form, 'notes');
+		const benefits = text(form, 'benefits');
 		const envelope = text(form, 'envelope') === '1';
 		const opening = decimal(form, 'opening_balance');
 
@@ -109,7 +109,7 @@ export const actions: Actions = {
 				name,
 				school_year_id: schoolYearId,
 				domains,
-				notes: notes || null,
+				benefits: benefits || null,
 				account_id: accountId
 			});
 
@@ -137,7 +137,7 @@ export const actions: Actions = {
 		const id = Number(form.get('id'));
 		const name = text(form, 'name');
 		const domains = parseDomains(text(form, 'domains'));
-		const notes = text(form, 'notes');
+		const benefits = text(form, 'benefits');
 
 		if (!Number.isSafeInteger(id)) {
 			return fail(400, { message: 'Partenariat invalide.' });
@@ -149,7 +149,7 @@ export const actions: Actions = {
 		const { error } = await locals.supabase
 			.schema('cash')
 			.from('partnerships')
-			.update({ name, domains, notes: notes || null })
+			.update({ name, domains, benefits: benefits || null })
 			.eq('id', id);
 
 		if (error) {

@@ -142,6 +142,7 @@ const FIELD_LABELS: Record<string, string> = {
 	is_default: 'Feuille par défaut',
 	domains: 'Domaines',
 	notes: 'Notes',
+	benefits: 'Avantages',
 	starts_on: 'Début',
 	ends_on: 'Fin',
 	number: 'Numéro',
