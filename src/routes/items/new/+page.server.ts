@@ -138,7 +138,11 @@ export const load: PageServerLoad = async ({ depends, locals }) => {
 	// valent encore, et un partenaire reconduit a une fiche par année — tout
 	// afficher doublerait les noms et présenterait d'anciennes remises comme
 	// acquises.
-	const { data: partnershipRows, error: partnershipError } = schoolYear
+	//
+	// Le bloc n'est qu'une information : si la lecture échoue, la page reste
+	// utilisable sans lui, comme pour les codes promo — le membre doit pouvoir
+	// demander son composant.
+	const { data: partnershipRows } = schoolYear
 		? await locals.supabase
 				.schema('cash')
 				.from('partnerships')
@@ -146,11 +150,7 @@ export const load: PageServerLoad = async ({ depends, locals }) => {
 				.eq('school_year_id', schoolYear.id)
 				.is('archived_at', null)
 				.order('name')
-		: { data: [], error: null };
-
-	if (partnershipError) {
-		error(500, "Les partenariats n'ont pas pu être chargés.");
-	}
+		: { data: [] };
 
 	const partnerships = (partnershipRows ?? []).map((partnership) => ({
 		id: partnership.id,
