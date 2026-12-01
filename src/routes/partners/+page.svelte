@@ -127,9 +127,13 @@
 				</label>
 			</div>
 			<label class="text-dark-light-blue mt-3 block text-xs">
-				Notes
+				Avantages pour les membres
+				<span class="text-dark-light-blue/70 mt-0.5 block"
+					>Remise, frais de port, code… Affiché à tous les membres sur la page de demande de
+					composant : rien d'interne (interlocuteur, conditions du contrat).</span
+				>
 				<textarea
-					name="notes"
+					name="benefits"
 					class="border-rule-strong bg-dark-blue/60 text-light-blue placeholder:text-muted focus:border-light-blue/70 focus-visible:ring-light-blue/60 mt-1 block w-full rounded-xl border p-2.5 text-sm focus:outline-none focus-visible:ring-2 disabled:opacity-50"
 					rows="2"></textarea>
 			</label>
@@ -185,11 +189,15 @@
 					</label>
 				</div>
 				<label class="text-dark-light-blue mt-3 block text-xs">
-					Notes
+					Avantages pour les membres
+					<span class="text-dark-light-blue/70 mt-0.5 block"
+						>Remise, frais de port, code… Affiché à tous les membres sur la page de demande de
+						composant : rien d'interne (interlocuteur, conditions du contrat).</span
+					>
 					<textarea
-						name="notes"
+						name="benefits"
 						class="border-rule-strong bg-dark-blue/60 text-light-blue placeholder:text-muted focus:border-light-blue/70 focus-visible:ring-light-blue/60 mt-1 block w-full rounded-xl border p-2.5 text-sm focus:outline-none focus-visible:ring-2 disabled:opacity-50"
-						rows="2">{editing.notes ?? ''}</textarea
+						rows="2">{editing.benefits ?? ''}</textarea
 					>
 				</label>
 				<div class="mt-3 flex gap-2">
@@ -231,8 +239,8 @@
 	{@const row = partner(cell)}
 	<div class="min-w-0">
 		<p class={row.archivedAt ? 'text-dark-light-blue/70' : 'font-medium text-white'}>{row.name}</p>
-		{#if row.notes}
-			<p class="text-dark-light-blue mt-1 text-xs whitespace-pre-line">{row.notes}</p>
+		{#if row.benefits}
+			<p class="text-dark-light-blue mt-1 text-xs whitespace-pre-line">{row.benefits}</p>
 		{/if}
 	</div>
 {/snippet}

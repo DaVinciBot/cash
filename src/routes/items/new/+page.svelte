@@ -174,7 +174,7 @@
 						<li class="border-rule bg-blue-gray/15 rounded-lg border px-3 py-2">
 							<h3 class="text-sm font-medium text-white">{partner.name}</h3>
 							<p class="text-dark-light-blue mt-1 text-sm whitespace-pre-line">
-								{partner.notes || 'Aucun avantage détaillé pour le moment.'}
+								{partner.benefits || 'Aucun avantage détaillé pour le moment.'}
 							</p>
 						</li>
 					{/each}
@@ -317,7 +317,7 @@
 										<span class="text-xs text-emerald-300">
 											Partenaire : {partner.name}
 										</span>
-										{#if partner.notes}
+										{#if partner.benefits}
 											<span class="group relative inline-flex">
 												<button
 													aria-label={`Avantages chez ${partner.name}`}
@@ -332,7 +332,7 @@
 													class="border-rule-strong bg-dark-blue text-light-blue absolute top-full left-0 z-20 mt-2 hidden w-64 rounded-lg border p-3 text-xs leading-5 whitespace-pre-line shadow-xl group-focus-within:block group-hover:block"
 													role="tooltip"
 												>
-													{partner.notes}
+													{partner.benefits}
 												</span>
 											</span>
 										{/if}

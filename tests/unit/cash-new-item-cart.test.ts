@@ -179,7 +179,7 @@ describe('panier de création de commande', () => {
 					id: 1,
 					name: 'Mouser',
 					domains: ['mouser'],
-					notes: '15 % de remise sur le catalogue'
+					benefits: '15 % de remise sur le catalogue'
 				}
 			]
 		});
@@ -195,8 +195,8 @@ describe('panier de création de commande', () => {
 			...data,
 			partnerships: [
 				// Un sous-domaine n'est pas le marchand : « eu » ne doit pas l'emporter.
-				{ id: 2, name: 'Faux', domains: ['eu'], notes: null },
-				{ id: 1, name: 'Mouser', domains: ['mouser'], notes: null }
+				{ id: 2, name: 'Faux', domains: ['eu'], benefits: null },
+				{ id: 1, name: 'Mouser', domains: ['mouser'], benefits: null }
 			]
 		});
 		fill(target, 'link', 'https://eu.mouser.com/catalog');
@@ -218,7 +218,7 @@ describe('panier de création de commande', () => {
 					id: 1,
 					name: 'Mouser',
 					domains: ['mouser'],
-					notes: '15 % de remise sur le catalogue'
+					benefits: '15 % de remise sur le catalogue'
 				}
 			]
 		});

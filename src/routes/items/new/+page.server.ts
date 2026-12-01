@@ -146,7 +146,7 @@ export const load: PageServerLoad = async ({ depends, locals }) => {
 		? await locals.supabase
 				.schema('cash')
 				.from('partnerships')
-				.select('id, name, domains, notes')
+				.select('id, name, domains, benefits')
 				.eq('school_year_id', schoolYear.id)
 				.is('archived_at', null)
 				.order('name')
@@ -156,7 +156,7 @@ export const load: PageServerLoad = async ({ depends, locals }) => {
 		id: partnership.id,
 		name: partnership.name,
 		domains: partnership.domains,
-		notes: partnership.notes
+		benefits: partnership.benefits
 	}));
 
 	return {
