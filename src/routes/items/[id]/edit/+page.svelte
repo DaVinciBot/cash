@@ -111,7 +111,7 @@
 				/>
 			</label>
 			<div class="sm:col-span-6">
-				<span class="text-dark-light-blue mb-1 block text-sm">Tags (facultatifs)</span>
+				<span class="text-dark-light-blue mb-1 block text-sm">Tags</span>
 				<div class="flex flex-wrap gap-2 pt-1.5">
 					{#each ITEM_TAGS as tag (tag)}
 						<FilterChip
@@ -124,9 +124,6 @@
 						</FilterChip>
 					{/each}
 				</div>
-				<p class="text-dark-light-blue/70 mt-1 text-xs">
-					Laissez vide pour les achats non techniques ou transverses.
-				</p>
 				<input name="tags" type="hidden" value={JSON.stringify(tags)} />
 			</div>
 			<label class="sm:col-span-12">
