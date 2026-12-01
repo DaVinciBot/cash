@@ -3,7 +3,7 @@
 // CMD-F-20 impose un ensemble d'états FERMÉ et UNIQUE, identique dans les tables,
 // les filtres et l'affichage détail ; TRANS-NF-40 impose des repères visuels
 // cohérents dans toute l'application. Les deux exigences se tiennent par ce
-// fichier : toute couleur, tout libellé et tout emoji d'état s'y lisent, et
+// fichier : toute couleur et tout libellé d'état s'y lisent, et
 // nulle part ailleurs. Un écran qui invente son propre libellé reproduit le
 // défaut n° 10 (statuts incohérents entre tables, filtres et affichage).
 //
@@ -60,12 +60,10 @@ export type FlowDirection = (typeof FLOW_DIRECTIONS)[number];
 export const FLOW_DIRECTION_BADGES: Record<FlowDirection, StateBadge> = {
 	debit: {
 		label: 'Débit',
-		emoji: '↘',
 		className: 'bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/30'
 	},
 	credit: {
 		label: 'Crédit',
-		emoji: '↗',
 		className: 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30'
 	}
 };
@@ -79,6 +77,15 @@ export type FlowOrigin = (typeof FLOW_ORIGINS)[number];
 export const ACCOUNT_KINDS = ['current', 'savings', 'partner_credit'] as const;
 
 export type AccountKind = (typeof ACCOUNT_KINDS)[number];
+
+/**
+ * Types qu'on ouvre depuis la trésorerie. Une enveloppe partenaire n'en fait
+ * pas partie : elle naît et s'archive avec son partenariat, sur la page
+ * « Partenariats », pour toujours rester liée à un partenaire réel.
+ */
+export const TREASURY_ACCOUNT_KINDS = ACCOUNT_KINDS.filter(
+	(kind): kind is Exclude<AccountKind, 'partner_credit'> => kind !== 'partner_credit'
+);
 
 export const ACCOUNT_KIND_LABELS: Record<AccountKind, string> = {
 	current: 'Compte courant',
@@ -124,8 +131,6 @@ export function documentFollowsFlow(kind: DocumentKind): boolean {
 	return kind === 'invoice' || kind === 'tax_receipt';
 }
 
-// TODO: émoji -> lucide icon
-
 /**
  * Repères visuels des états d'item.
  *
@@ -136,62 +141,48 @@ export function documentFollowsFlow(kind: DocumentKind): boolean {
 export const ITEM_STATE_BADGES: Record<ItemState, StateBadge> = {
 	pending_cdp: {
 		label: 'En revue par le CDP',
-		emoji: '🕓',
 		className: 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30'
 	},
 	pending_bundled: {
 		label: 'Validé',
-		emoji: '✅',
 		className: 'bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/30'
 	},
 	bundled: {
 		label: 'Regroupé',
-		emoji: '📦',
 		className: 'bg-violet-500/15 text-violet-300 ring-1 ring-violet-500/30'
 	},
 	received: {
 		label: 'Reçu',
-		emoji: '🎉',
 		className: 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30'
 	},
 	refused_cdp: {
 		label: 'Refusé par le CDP',
-		emoji: '🚫',
 		className: 'bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/30'
 	},
 	refused_treso: {
 		label: 'Refusé par le trésorier',
-		emoji: '💸',
 		className: 'bg-orange-600/15 text-orange-300 ring-1 ring-orange-600/30'
 	}
 };
 
-// TODO: émoji -> lucide icon
-
 export const ORDER_STATE_BADGES: Record<OrderState, StateBadge> = {
 	pending_treso: {
 		label: 'En attente du trésorier',
-		emoji: '🕓',
 		className: 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30'
 	},
 	pending_delivery: {
 		label: 'En attente de livraison',
-		emoji: '🚚',
 		className: 'bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/30'
 	},
 	completed: {
 		label: 'Terminée',
-		emoji: '🎉',
 		className: 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30'
 	},
 	canceled: {
 		label: 'Annulée',
-		emoji: '🚫',
 		className: 'bg-gray-500/15 text-gray-300 ring-1 ring-gray-500/30'
 	}
 };
-
-// TODO: émoji -> badge ker juliette
 
 /**
  * Codes d'erreur métier de la base (Supabased/docs/ERROR_CODES.md).
@@ -215,6 +206,16 @@ export const CASH_ERROR_MESSAGES: Record<string, string> = {
 		'Fonds insuffisants : le solde du compte sélectionné ne permet pas de régler cette commande.',
 	DVB09: 'Une commande ne peut pas être vide : annulez-la plutôt que de retirer son dernier item.',
 	DVB10: 'Cette ligne est historique : elle se révoque, elle ne se réécrit pas.',
+	DVB40:
+		"C'est le dernier compte courant ouvert : les commandes se règlent dessus, il ne peut pas être archivé.",
+	DVB41:
+		"Impossible d'enregistrer ce flux : la date indiquée correspond à un exercice fiscal déjà clôturé.",
+	DVB42:
+		'Ce mouvement est pointé : dépointez-le avant de le modifier ou de toucher à ses justificatifs.',
+	DVB43:
+		"Impossible de pointer : la commande doit d'abord être finalisée (reçue ou annulée), son montant peut encore bouger.",
+	DVB44: 'Cet exercice est clos définitivement : il ne se rouvre plus et ne se modifie plus.',
+	DVB45: 'Cet exercice a encore des mouvements non pointés : pointez-les tous avant de le clore.',
 	'42501': "Vous n'avez pas les droits nécessaires pour cette action.",
 	'22023': 'Paramètre invalide.',
 	P0002: 'Élément introuvable.',
@@ -321,4 +322,12 @@ export function isOrderPassable(state: OrderState): boolean {
 /** L'annulation reste ouverte jusqu'à la livraison complète (§8). */
 export function isOrderCancelable(state: OrderState): boolean {
 	return state === 'pending_treso' || state === 'pending_delivery';
+}
+
+/**
+ * Une commande est finalisée quand plus rien ne bouge : reçue ou annulée. Son
+ * flux ne se pointe qu'à partir de là (DVB43).
+ */
+export function isOrderFinalized(state: OrderState): boolean {
+	return state === 'completed' || state === 'canceled';
 }
