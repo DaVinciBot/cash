@@ -174,7 +174,7 @@
 						<li class="border-rule bg-blue-gray/15 rounded-lg border px-3 py-2">
 							<h3 class="text-sm font-medium text-white">{partner.name}</h3>
 							<p class="text-dark-light-blue mt-1 text-sm whitespace-pre-line">
-								{partner.benefits || 'Aucun avantage détaillé pour le moment.'}
+								{partner.benefits ?? 'Aucun avantage détaillé pour le moment.'}
 							</p>
 						</li>
 					{/each}
@@ -320,15 +320,15 @@
 										{#if partner.benefits}
 											<span class="group relative inline-flex">
 												<button
-													aria-label={`Avantages chez ${partner.name}`}
-													aria-describedby={`partner-benefits-${line.id}`}
 													class="border-rule-strong text-dark-light-blue focus-visible:ring-light-blue/60 inline-flex size-5 items-center justify-center rounded-full border text-xs hover:text-white focus:outline-none focus-visible:ring-2"
+													aria-describedby={`partner-benefits-${String(line.id)}`}
+													aria-label={`Avantages chez ${partner.name}`}
 													type="button"
 												>
 													i
 												</button>
 												<span
-													id={`partner-benefits-${line.id}`}
+													id={`partner-benefits-${String(line.id)}`}
 													class="border-rule-strong bg-dark-blue text-light-blue absolute top-full left-0 z-20 mt-2 hidden w-64 rounded-lg border p-3 text-xs leading-5 whitespace-pre-line shadow-xl group-focus-within:block group-hover:block"
 													role="tooltip"
 												>
