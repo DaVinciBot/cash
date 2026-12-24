@@ -97,13 +97,13 @@ describe('droits du membre sur ses items (CMD-F-02)', () => {
 		}
 	});
 
-	// Miroir de la policy items_delete : un item validé ou regroupé engage déjà le
-	// trésorier, un item reçu est arrivé.
-	it('laisse supprimer un item en revue, jamais un item refusé ou engagé', () => {
+	// Miroir de la policy items_delete (Supabased#66) : un item se retire tant
+	// qu'il n'est dans aucune commande ; regroupé, il engage le trésorier.
+	it("laisse supprimer un item tant qu'il n'est dans aucune commande, jamais un item refusé", () => {
 		expect(isItemDeletableByMember('pending_cdp')).toBe(true);
+		expect(isItemDeletableByMember('pending_bundled')).toBe(true);
 		expect(isItemDeletableByMember('refused_cdp')).toBe(false);
 		expect(isItemDeletableByMember('refused_treso')).toBe(false);
-		expect(isItemDeletableByMember('pending_bundled')).toBe(false);
 		expect(isItemDeletableByMember('bundled')).toBe(false);
 		expect(isItemDeletableByMember('received')).toBe(false);
 	});
