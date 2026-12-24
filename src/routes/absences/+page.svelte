@@ -2,6 +2,7 @@
 	import {
 		Button,
 		Checkbox,
+		PageContainer,
 		Table,
 		type ParseItems,
 		type TableCell,
@@ -238,7 +239,7 @@
 
 <svelte:head><title>Demandes d'excuse — DaVinciBot</title></svelte:head>
 
-<section class="mx-auto max-w-4xl">
+<PageContainer width="wide">
 	<header class="mb-6 flex flex-wrap items-start justify-between gap-4">
 		<div>
 			<h1 class="text-2xl font-bold text-white">Demandes d'excuse</h1>
@@ -393,4 +394,4 @@
 			searchable="reason"
 		/>
 	</div>
-</section>
+</PageContainer>

@@ -2,6 +2,7 @@
 	import {
 		Button,
 		Checkbox,
+		PageContainer,
 		Table,
 		type Filter,
 		type ParseItems,
@@ -80,7 +81,7 @@
 
 <svelte:head><title>Partenariats — DaVinciBot</title></svelte:head>
 
-<section class="mx-auto max-w-5xl">
+<PageContainer width="wide">
 	<header class="mb-6 flex flex-wrap items-end justify-between gap-4">
 		<div>
 			<h1 class="text-2xl font-bold text-white">Partenariats</h1>
@@ -225,7 +226,7 @@
 			searchable="name"
 		/>
 	</div>
-</section>
+</PageContainer>
 
 {#snippet nameCell(cell: TableCell)}
 	{@const row = partner(cell)}

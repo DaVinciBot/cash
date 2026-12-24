@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { PageContainer } from '@davincibot/components';
 	import { resolve } from '$app/paths';
 	import type { BadgeIcon } from '#lib/components/cash/stateIcons.js';
 	import { DOCUMENT_KIND_LABELS, DOCUMENT_KINDS } from '#lib/types/domain.js';
@@ -26,7 +27,7 @@
 
 <svelte:head><title>Nouveau document — DaVinciBot</title></svelte:head>
 
-<section class="mx-auto max-w-3xl">
+<PageContainer width="narrow">
 	<a
 		class="text-dark-light-blue hover:text-light-blue text-sm"
 		href={resolve('/treasury/documents')}>← Documents</a
@@ -76,4 +77,4 @@
 		l'identique, indéfiniment. C'est aussi pourquoi il consomme un numéro de série, qui ne se
 		réattribue pas.
 	</p>
-</section>
+</PageContainer>

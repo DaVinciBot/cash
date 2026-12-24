@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button } from '@davincibot/components';
+	import { Button, PageContainer } from '@davincibot/components';
 	// Formulaire d'émission, pour un type déjà choisi. Plus de menu déroulant qui
 	// fait apparaître et disparaître des champs : la page ne montre que ce que
 	// CETTE pièce demande.
@@ -96,7 +96,7 @@
 
 <svelte:head><title>{DOCUMENT_KIND_LABELS[kind]} — nouveau document</title></svelte:head>
 
-<section class="mx-auto max-w-3xl">
+<PageContainer width="narrow">
 	<a
 		class="text-dark-light-blue hover:text-light-blue text-sm"
 		href={resolve('/treasury/documents/new')}>← Changer de type</a
@@ -481,4 +481,4 @@
 			</span>
 		</div>
 	</form>
-</section>
+</PageContainer>

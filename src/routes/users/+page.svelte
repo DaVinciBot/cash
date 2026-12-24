@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button } from '@davincibot/components';
+	import { Button, PageContainer } from '@davincibot/components';
 	import { resolve } from '$app/paths';
 	import CampusBadge from '#lib/components/cash/CampusBadge.svelte';
 	import RecordModal from '#lib/components/modals/RecordModal.svelte';
@@ -1367,7 +1367,7 @@
 
 <svelte:head><title>Membres — DaVinciBot</title></svelte:head>
 
-<div class="w-full py-2 sm:px-8 lg:px-16">
+<PageContainer width="wide">
 	<div class="mb-4 flex flex-wrap items-center gap-3">
 		<h1 class="text-light-blue m-0 text-2xl font-bold">Utilisateurs</h1>
 		{#if canReinvite}
@@ -1380,8 +1380,6 @@
 			</span>
 		{/if}
 	</div>
-</div>
-<div class="w-full py-2 sm:px-8 lg:px-16">
 	<div class="bg-blue-gray/15 rounded-lg">
 		<Table
 			addNew={canImportMembers ? addNew : null}
@@ -1395,7 +1393,7 @@
 			searchable="username"
 		/>
 	</div>
-</div>
+</PageContainer>
 
 {#if canReinvite}
 	<div class="w-full py-2 sm:px-8 lg:px-16">

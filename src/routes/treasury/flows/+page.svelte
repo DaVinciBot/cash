@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Checkbox, FilterChip } from '@davincibot/components';
+	import { Button, Checkbox, FilterChip, PageContainer } from '@davincibot/components';
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import FlowFields from '#lib/components/cash/FlowFields.svelte';
@@ -64,7 +64,32 @@
 
 <svelte:head><title>Dépenses et recettes — DaVinciBot</title></svelte:head>
 
-<section class="mx-auto max-w-5xl">
+{#snippet flowForm(flow: Flow | null)}
+	<form
+		class="border-rule bg-blue-gray/15 mb-3 rounded-lg border p-4"
+		action={flow ? '?/update' : '?/create'}
+		method="POST"
+		use:enhance={() =>
+			({ update }) => {
+				editing = null;
+				return update();
+			}}
+	>
+		{#if flow}
+			<input name="id" type="hidden" value={flow.id} />
+		{/if}
+		<FlowFields
+			accounts={data.accounts}
+			fiscalYears={data.periods.fiscalYears}
+			{flow}
+			leaves={data.leaves}
+			onCancel={() => (editing = null)}
+			{today}
+		/>
+	</form>
+{/snippet}
+
+<PageContainer width="wide">
 	<a class="text-dark-light-blue hover:text-light-blue text-sm" href={resolve('/treasury')}
 		>← Trésorerie</a
 	>
@@ -137,31 +162,6 @@
 			>
 		</div>
 	{/if}
-
-	{#snippet flowForm(flow: Flow | null)}
-		<form
-			class="border-rule bg-blue-gray/15 mb-3 rounded-lg border p-4"
-			action={flow ? '?/update' : '?/create'}
-			method="POST"
-			use:enhance={() =>
-				({ update }) => {
-					editing = null;
-					return update();
-				}}
-		>
-			{#if flow}
-				<input name="id" type="hidden" value={flow.id} />
-			{/if}
-			<FlowFields
-				accounts={data.accounts}
-				fiscalYears={data.periods.fiscalYears}
-				{flow}
-				leaves={data.leaves}
-				onCancel={() => (editing = null)}
-				{today}
-			/>
-		</form>
-	{/snippet}
 
 	{#if editing === 0}
 		{@render flowForm(null)}
@@ -387,4 +387,4 @@
 			{/each}
 		</ul>
 	{/if}
-</section>
+</PageContainer>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Stepper } from '@davincibot/components';
+	import { Button, PageContainer, Stepper } from '@davincibot/components';
 	import type { Enums, Json } from '@davincibot/database-types';
 	import { getSupabaseBrowserClient, supabaseKey, supabaseUrl } from '@davincibot/lib/supabase';
 	import { Carta, CartaEditor } from 'carta-md';
@@ -527,7 +527,7 @@
 	<meta name="robots" content="noindex, nofollow" />
 </svelte:head>
 
-<div class="mx-auto max-w-6xl">
+<PageContainer width="wide">
 	<div class="mb-4 flex items-center justify-between">
 		<h1 class="text-2xl font-bold">Articles</h1>
 		<Button onclick={newArticle} size="sm" variant="primary">Nouvel article</Button>
@@ -712,7 +712,7 @@
 			</Button>
 		</div>
 	</div>
-</div>
+</PageContainer>
 
 {#if saving || message}
 	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">

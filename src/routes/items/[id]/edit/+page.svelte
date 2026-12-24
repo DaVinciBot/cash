@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, FilterChip } from '@davincibot/components';
+	import { Button, FilterChip, PageContainer } from '@davincibot/components';
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import CampusBadge from '#lib/components/cash/CampusBadge.svelte';
@@ -43,7 +43,7 @@
 
 <svelte:head><title>Modifier un item — DaVinciBot</title></svelte:head>
 
-<section class="mx-auto max-w-3xl">
+<PageContainer width="narrow">
 	<header class="mb-6">
 		<h1 class="text-2xl font-bold text-white">Modifier un item</h1>
 		<p class="text-dark-light-blue mt-1 flex flex-wrap items-center gap-2 text-sm">
@@ -165,4 +165,4 @@
 			</div>
 		</div>
 	</form>
-</section>
+</PageContainer>

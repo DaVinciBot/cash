@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button } from '@davincibot/components';
+	import { Button, PageContainer } from '@davincibot/components';
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import HistoryTimeline from '#lib/components/cash/HistoryTimeline.svelte';
@@ -93,7 +93,7 @@
 
 <svelte:head><title>Modifier {item.name} — DaVinciBot</title></svelte:head>
 
-<section class="mx-auto max-w-3xl">
+<PageContainer width="narrow">
 	<a
 		class="text-dark-light-blue hover:text-light-blue text-sm"
 		href={resolve('/orders/[id]', { id: String(data.order.id) })}
@@ -240,4 +240,4 @@
 	<div class="mt-10">
 		<HistoryTimeline entries={data.history} />
 	</div>
-</section>
+</PageContainer>
