@@ -149,3 +149,28 @@ describe('type de capacité (formation#47)', () => {
 		expect(capacityModeOf(null)).toBe('separate');
 	});
 });
+
+describe('session réservée (formation#45)', () => {
+	const base = {
+		trainings: [],
+		profiles: [],
+		searchTrainings: () => Promise.resolve([]),
+		searchProfiles: () => Promise.resolve([]),
+		slot: null,
+		priorityOptions: [{ value: 'p:14', text: 'Projet : Coupe' }]
+	};
+	const exclusiveField = (fields: { id?: string; checked?: boolean; name: string }[]) =>
+		fields.find((field) => field.id === 'priority_exclusive');
+
+	it("ne propose la case qu'avec au moins un groupe choisi", () => {
+		expect(exclusiveField(buildSlotFields({ ...base, priorityGroups: [] }))).toBeUndefined();
+		const field = exclusiveField(buildSlotFields({ ...base, priorityGroups: ['p:14'] }));
+		expect(field?.name).toBe('Réservée à ces groupes (jamais ouverte aux autres)');
+		expect(field?.checked).toBe(false);
+	});
+
+	it('reprend le réglage enregistré', () => {
+		const fields = buildSlotFields({ ...base, priorityGroups: ['p:14'], priorityExclusive: true });
+		expect(exclusiveField(fields)?.checked).toBe(true);
+	});
+});

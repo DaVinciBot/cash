@@ -16,8 +16,10 @@
 		type SlotFieldsConfig
 	} from '#lib/helpers/trainingForms.js';
 	import {
+		effectivePriorityExclusive,
 		priorityGroupOptions,
 		saveSlotPriorityGroups,
+		slotPriorityExclusive,
 		slotPriorityGroups
 	} from '#lib/helpers/priorityGroups.js';
 	import { categoryOptions, statusOptions } from '#lib/helpers/trainingOptions.js';
@@ -204,6 +206,8 @@ DVBisous ! :robot:`;
 	// formation#52 — groupes prioritaires proposés et choisis.
 	let priorityOptions = $state<SelectOption[]>([]);
 	let priorityGroups = $state<string[]>([]);
+	// formation#45 — session réservée à ses groupes, telle qu'enregistrée.
+	let priorityExclusive = $state(false);
 	// Faux quand les groupes n'ont pas pu être lus : on n'y touche alors pas.
 	let priorityLoaded = $state(false);
 
@@ -211,14 +215,16 @@ DVBisous ! :robot:`;
 		formError = null;
 		const supabaseClient = getSupabaseBrowserClient();
 		try {
-			[priorityOptions, priorityGroups] = await Promise.all([
+			[priorityOptions, priorityGroups, priorityExclusive] = await Promise.all([
 				priorityGroupOptions(supabaseClient),
-				slot ? slotPriorityGroups(supabaseClient, slot.slot_id) : Promise.resolve([])
+				slot ? slotPriorityGroups(supabaseClient, slot.slot_id) : Promise.resolve([]),
+				slot ? slotPriorityExclusive(supabaseClient, slot.slot_id) : Promise.resolve(false)
 			]);
 			priorityLoaded = true;
 		} catch {
 			priorityOptions = [];
 			priorityGroups = [];
+			priorityExclusive = false;
 			priorityLoaded = false;
 		}
 		editingSlot = slot;
@@ -241,8 +247,14 @@ DVBisous ! :robot:`;
 				},
 				priorityOptions,
 				priorityGroups,
+				priorityExclusive,
 				onPriorityGroupsChange: (values: string[]) => {
+					const hadGroups = priorityGroups.length > 0;
 					priorityGroups = values;
+					// La case « réservée » n'apparaît qu'avec au moins un groupe.
+					if (hadGroups !== values.length > 0) {
+						rebuildSlotFields(selectedTrainingId);
+					}
 				},
 				onTrainerChange: (nextId: string | null) => {
 					selectedTrainerId = nextId;
@@ -294,8 +306,13 @@ DVBisous ! :robot:`;
 			},
 			priorityOptions,
 			priorityGroups,
+			priorityExclusive,
 			onPriorityGroupsChange: (values: string[]) => {
+				const hadGroups = priorityGroups.length > 0;
 				priorityGroups = values;
+				if (hadGroups !== values.length > 0) {
+					rebuildSlotFields(selectedTrainingId);
+				}
 			},
 			onTrainerChange: (nextId: string | null) => {
 				selectedTrainerId = nextId;
@@ -417,6 +434,11 @@ DVBisous ! :robot:`;
 		const chosenPriorityGroups = formData
 			.getAll('priority_groups')
 			.filter((value): value is string => typeof value === 'string' && value !== 'NULL');
+		// formation#45 — sans effet sans groupe : enregistré à faux dans ce cas.
+		const exclusive = effectivePriorityExclusive(
+			formData.has('priority_exclusive'),
+			chosenPriorityGroups
+		);
 		const startIso = startInput ? parseParisDatetimeLocal(startInput) : '';
 		// formation#47 — en places communes, une seule capacité, et les deux modalités
 		// sont proposées : la base décompte chaque inscription du total commun.
@@ -473,6 +495,7 @@ DVBisous ! :robot:`;
 					custom_description?: string | null;
 					custom_prerequisites?: string | null;
 					shared_seats?: number | null;
+					priority_exclusive?: boolean;
 				} = {
 					shared_seats: sharedSeats,
 					training_id: trainingId,
@@ -495,6 +518,10 @@ DVBisous ! :robot:`;
 				if (customPrerequisites && customPrerequisites !== basePrerequisites) {
 					updates.custom_prerequisites = customPrerequisites;
 				}
+				// Groupes illisibles : la session garde son réglage (voir `priorityLoaded`).
+				if (priorityLoaded) {
+					updates.priority_exclusive = exclusive;
+				}
 
 				await updateTrainingSlot(supabaseClient, editingSlot.slot_id, {
 					...updates
@@ -510,6 +537,8 @@ DVBisous ! :robot:`;
 			} else {
 				const payload = {
 					shared_seats: sharedSeats,
+					// Typage local : la colonne arrive avec DaVinciBot/Supabased#37.
+					priority_exclusive: priorityLoaded && exclusive,
 					training_id: trainingId,
 					custom_name: customName && customName !== baseName ? customName : null,
 					custom_description:
