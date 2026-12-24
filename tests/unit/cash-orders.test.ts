@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { defaultLeafFor } from '#lib/server/orders.js';
+import { defaultLeafFor, orderMerchant, summarizeItemNames } from '#lib/server/orders.js';
 import {
 	isItemBundlable,
 	isItemRefusableByTreasurer,
@@ -116,5 +116,32 @@ describe('référentiel de répartition des frais de port (§7.2)', () => {
 		for (const mode of SHIPPING_ALLOCATIONS) {
 			expect(SHIPPING_ALLOCATION_LABELS[mode]).toBeTruthy();
 		}
+	});
+});
+
+describe('libellé des commandes (#147)', () => {
+	const names = new Map([['mouser', 'Mouser Electronics']]);
+
+	it('affiche le nom lisible du seul site marchand de la commande', () => {
+		expect(orderMerchant(['mouser', 'mouser'], names)).toBe('Mouser Electronics');
+	});
+
+	it('retombe sur le domaine quand aucun partenariat ni code promo ne le nomme', () => {
+		expect(orderMerchant(['rs-online', null], names)).toBe('rs-online');
+	});
+
+	it("n'affiche aucun site pour plusieurs domaines ou sans lien", () => {
+		expect(orderMerchant(['mouser', 'amazon'], names)).toBeNull();
+		expect(orderMerchant([null, null], names)).toBeNull();
+		expect(orderMerchant([], names)).toBeNull();
+	});
+
+	it('limite les noms des items à trois, puis « +N »', () => {
+		expect(summarizeItemNames(['Moteur NEMA 17', 'Courroie GT2'])).toBe(
+			'Moteur NEMA 17, Courroie GT2'
+		);
+		expect(summarizeItemNames(['A', 'B', 'C'])).toBe('A, B, C');
+		expect(summarizeItemNames(['A', 'B', 'C', 'D', 'E'])).toBe('A, B, C, +2');
+		expect(summarizeItemNames([])).toBe('');
 	});
 });

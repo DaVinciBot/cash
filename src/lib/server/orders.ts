@@ -13,6 +13,7 @@
 // PostgREST ne sait pas faire (voir la migration 20260809110000).
 
 import { num, str } from '#lib/server/coerce.js';
+import { promoCodes } from '#lib/server/promoCodes.js';
 import type { ItemTag, OrderState, ShippingAllocation } from '#lib/types/domain.js';
 import type { Database } from '@davincibot/database-types';
 import type { Campus } from '@davincibot/lib';
@@ -290,6 +291,71 @@ export interface OrderSummary {
 	orderedAt: string | null;
 	/** Date qui trie la ligne : passation si la commande est passée, création sinon (CMD-F-86). */
 	sortDate: string;
+	/**
+	 * #147 — site marchand, quand tous les items liés viennent du même domaine :
+	 * nom du partenariat ou fournisseur du code promo de ce domaine, à défaut le
+	 * domaine lui-même (`cash.items.domain`). `null` sinon.
+	 */
+	merchant: string | null;
+	/** #147 — noms des items, trois au plus puis « +N » : « Moteur, Courroie, Vis, +2 ». */
+	itemsLabel: string;
+}
+
+/** Nombre de noms d'items affichés avant le « +N » (#147). */
+export const ORDER_ITEM_NAMES_SHOWN = 3;
+
+/** « A, B, C, +2 » : les premiers noms, puis le nombre de ceux qui restent. */
+export function summarizeItemNames(names: string[], shown = ORDER_ITEM_NAMES_SHOWN): string {
+	const visible = names.slice(0, shown);
+	const hidden = names.length - visible.length;
+	return hidden > 0 ? [...visible, `+${String(hidden)}`].join(', ') : visible.join(', ');
+}
+
+/**
+ * Site marchand d'une commande (#147) : un seul domaine distinct parmi ses
+ * items liés, affiché sous son nom lisible s'il est connu. Plusieurs domaines,
+ * ou aucun lien, ne désignent pas de marchand.
+ */
+export function orderMerchant(
+	domains: (string | null)[],
+	readableNames: ReadonlyMap<string, string>
+): string | null {
+	const distinct = new Set(domains.filter((d): d is string => d !== null && d.length > 0));
+	if (distinct.size !== 1) {
+		return null;
+	}
+	const [domain] = distinct;
+	return domain === undefined ? null : (readableNames.get(domain) ?? domain);
+}
+
+/**
+ * Nom lisible de chaque domaine marchand : le partenariat qui le déclare (le
+ * plus récent l'emporte), sinon le fournisseur d'un code promo. Une lecture
+ * refusée par la RLS laisse simplement le domaine brut.
+ */
+async function merchantNames(supabase: Client): Promise<Map<string, string>> {
+	const [{ data: partnerships }, codes] = await Promise.all([
+		supabase
+			.schema('cash')
+			.from('partnerships')
+			.select('name, domains, school_year_id')
+			.order('school_year_id', { ascending: false }),
+		promoCodes(supabase)
+	]);
+	const names = new Map<string, string>();
+	for (const partnership of partnerships ?? []) {
+		for (const domain of partnership.domains) {
+			if (!names.has(domain)) {
+				names.set(domain, partnership.name);
+			}
+		}
+	}
+	for (const code of codes) {
+		if (!names.has(code.domain)) {
+			names.set(code.domain, code.supplier);
+		}
+	}
+	return names;
 }
 
 /**
@@ -314,26 +380,47 @@ export async function orderList(supabase: Client): Promise<OrderSummary[]> {
 
 	const labels = new Map((years ?? []).map((y) => [y.id, y.label]));
 
-	const { data: items } = await supabase
-		.schema('cash')
-		.from('items')
-		.select('order_id, state, campus')
-		.in(
-			'order_id',
-			orders.map((o) => o.id)
-		);
+	const [{ data: items }, readableNames] = await Promise.all([
+		supabase
+			.schema('cash')
+			.from('items')
+			.select('order_id, state, campus, name, domain')
+			.in(
+				'order_id',
+				orders.map((o) => o.id)
+			)
+			.order('id'),
+		merchantNames(supabase)
+	]);
 
-	const stats = new Map<number, { count: number; received: number; campus: Campus | null }>();
+	const stats = new Map<
+		number,
+		{
+			count: number;
+			received: number;
+			campus: Campus | null;
+			names: string[];
+			domains: (string | null)[];
+		}
+	>();
 	for (const i of items ?? []) {
 		if (i.order_id === null) {
 			continue;
 		}
-		const s = stats.get(i.order_id) ?? { count: 0, received: 0, campus: null };
+		const s = stats.get(i.order_id) ?? {
+			count: 0,
+			received: 0,
+			campus: null,
+			names: [],
+			domains: []
+		};
 		s.count += 1;
 		if (i.state === 'received') {
 			s.received += 1;
 		}
 		s.campus ??= i.campus;
+		s.names.push(i.name);
+		s.domains.push(i.domain);
 		stats.set(i.order_id, s);
 	}
 
@@ -352,7 +439,9 @@ export async function orderList(supabase: Client): Promise<OrderSummary[]> {
 				receivedCount: s?.received ?? 0,
 				createdAt: o.created_at,
 				orderedAt: o.ordered_at,
-				sortDate: o.ordered_at ?? o.created_at
+				sortDate: o.ordered_at ?? o.created_at,
+				merchant: orderMerchant(s?.domains ?? [], readableNames),
+				itemsLabel: summarizeItemNames(s?.names ?? [])
 			};
 		})
 		.sort((a, b) => {
