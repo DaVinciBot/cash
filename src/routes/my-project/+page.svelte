@@ -3,7 +3,7 @@
 	import CampusBadge from '#lib/components/cash/CampusBadge.svelte';
 	import ItemStateBadge from '#lib/components/cash/ItemStateBadge.svelte';
 	import { ITEM_STATE_BADGES, ITEM_STATES, type ItemState } from '#lib/types/domain.js';
-	import { Button, Checkbox, FilterChip } from '@davincibot/components';
+	import { Button, Checkbox, FilterChip, PageContainer } from '@davincibot/components';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -37,7 +37,7 @@
 
 <svelte:head><title>Mon projet — DaVinciBot</title></svelte:head>
 
-<section class="mx-auto max-w-5xl">
+<PageContainer width="wide">
 	<header class="mb-6">
 		<h1 class="text-2xl font-bold text-white">Mon projet</h1>
 		<p class="text-dark-light-blue mt-1 text-sm">
@@ -318,4 +318,4 @@
 			</article>
 		{/each}
 	</div>
-</section>
+</PageContainer>

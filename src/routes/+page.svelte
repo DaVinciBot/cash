@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, FilterChip } from '@davincibot/components';
+	import { Button, FilterChip, PageContainer } from '@davincibot/components';
 	import { applyAction, deserialize } from '$app/forms';
 	import { invalidate } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -94,7 +94,7 @@
 
 <svelte:head><title>Mes items — DaVinciBot</title></svelte:head>
 
-<section class="mx-auto max-w-6xl">
+<PageContainer width="wide">
 	<header class="mb-6 flex flex-wrap items-end justify-between gap-4">
 		<div>
 			<h1 class="text-2xl font-bold text-white">Mes items</h1>
@@ -213,7 +213,7 @@
 			{/each}
 		</ul>
 	{/if}
-</section>
+</PageContainer>
 
 <svelte:window
 	onpagehide={() => {

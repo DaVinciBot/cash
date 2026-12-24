@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { PageContainer } from '@davincibot/components';
 	import GroupStatsTable from '#lib/components/training/stats/GroupStatsTable.svelte';
 	import ParticipantsStatsTable from '#lib/components/training/stats/ParticipantsStatsTable.svelte';
 	import PivotStatsTable from '#lib/components/training/stats/PivotStatsTable.svelte';
@@ -19,7 +20,7 @@
 
 <svelte:head><title>Statistiques des formations — DaVinciBot</title></svelte:head>
 
-<section class="mx-auto max-w-5xl">
+<PageContainer width="wide">
 	<a class="text-dark-light-blue hover:text-light-blue text-sm" href={resolve('/trainings')}
 		>← Pilotage des formations</a
 	>
@@ -99,4 +100,4 @@
 	>
 		<ParticipantsStatsTable rows={data.participants} />
 	</StatsCard>
-</section>
+</PageContainer>
