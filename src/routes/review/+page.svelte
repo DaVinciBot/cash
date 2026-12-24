@@ -2,6 +2,7 @@
 	import { Button, Checkbox, FilterChip } from '@davincibot/components';
 	import { enhance } from '$app/forms';
 	import CampusBadge from '#lib/components/cash/CampusBadge.svelte';
+	import ItemName from '#lib/components/cash/ItemName.svelte';
 	import { REFUSAL_REASON_MIN_LENGTH, refusalReasonError } from '#lib/types/domain.js';
 	import { CircleAlert, Paperclip } from '@lucide/svelte';
 	import { SvelteSet } from 'svelte/reactivity';
@@ -299,18 +300,7 @@
 
 							<div class="min-w-0 flex-1">
 								<div class="flex flex-wrap items-center gap-2">
-									{#if item.link}
-										<!-- eslint-disable svelte/no-navigation-without-resolve -- URL marchande externe saisie par le membre, hors routes de l'app -->
-										<a
-											class="truncate font-medium text-white hover:underline"
-											href={item.link}
-											rel="noopener noreferrer"
-											target="_blank">{item.name}</a
-										>
-										<!-- eslint-enable svelte/no-navigation-without-resolve -->
-									{:else}
-										<span class="truncate font-medium text-white">{item.name}</span>
-									{/if}
+									<ItemName name={item.name} link={item.link} />
 									<CampusBadge campus={item.campus} />
 								</div>
 								<p class="text-dark-light-blue mt-1 text-sm">
