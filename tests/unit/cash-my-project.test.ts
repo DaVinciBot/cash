@@ -2,7 +2,8 @@ import type { BudgetPressure, ProjectItem } from '#lib/server/cash.js';
 import {
 	attachProjectItems,
 	budgetSubtree,
-	mergeProjectOverviews
+	mergeProjectOverviews,
+	withoutAutoMembershipProjects
 } from '#lib/server/projectOverview.js';
 import type { ProjectReportRow } from '#lib/server/reports.js';
 import type { BudgetNode } from '#lib/server/treasury.js';
@@ -213,5 +214,27 @@ describe('commandes du suivi projet', () => {
 			[item(1, wei.id)]
 		);
 		expect(row?.items).toBeNull();
+	});
+});
+
+describe('projet Asso masqué sur « Mon projet » (cash#149)', () => {
+	const asso = { id: 99, name: 'Asso', campus: null, budgetId: null };
+	const autoIds = new Set([99]);
+
+	it('retire Asso pour un membre sans finance.read', () => {
+		expect(withoutAutoMembershipProjects([wei, asso], autoIds, ['stats.read.project'])).toEqual([
+			wei
+		]);
+	});
+
+	it("laisse l'état vide à un membre qui n'a que Asso", () => {
+		expect(withoutAutoMembershipProjects([asso], autoIds, [])).toEqual([]);
+	});
+
+	it('garde Asso pour la trésorerie (finance.read)', () => {
+		expect(withoutAutoMembershipProjects([wei, asso], autoIds, ['finance.read'])).toEqual([
+			wei,
+			asso
+		]);
 	});
 });
