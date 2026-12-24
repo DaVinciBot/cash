@@ -3,24 +3,25 @@ name: CI
 # CI, image et déploiement dans un seul workflow, enchaînés par needs : une image
 # n'est construite que si la CI passe, et déployée seulement sur un push. Sur une
 # PR, l'image est construite et scannée sans être publiée. Pas de paths-ignore :
-# tous les checks rendent un statut, et container.yml saute lui-même la
-# construction quand seule la doc a changé.
+# tous les checks rendent un statut, et les workflows partagés sautent
+# eux-mêmes les contrôles et la construction quand seule la doc a changé.
 on:
   push:
     branches: [dev, staging, main]
   pull_request:
-    branches: [dev, staging, main, master, 'release/**', 'hotfix/**']
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+    branches: [dev, staging, main]
 
 permissions:
   contents: read
 
+# Pas de concurrence au niveau du workflow : elle annulerait aussi un déploiement
+# en cours. Les contrôles et l'image sont annulables, le déploiement jamais.
 jobs:
   quality:
     name: Quality
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-quality
+      cancel-in-progress: true
     uses: DaVinciBot/shared-workflows/.github/workflows/ci.yml@v8.0.0
     secrets: inherit
     with:
@@ -30,6 +31,9 @@ jobs:
   container:
     name: Container
     needs: quality
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-container
+      cancel-in-progress: true
     permissions:
       contents: read
       packages: write
@@ -44,6 +48,10 @@ jobs:
     # Seulement sur un push, et seulement si une nouvelle image a été publiée.
     if: github.event_name == 'push' && github.ref == 'refs/heads/dev' && needs.container.outputs.built == 'true'
     needs: container
+    # Jamais annulé ; même groupe que le workflow manuel Deploy pour cet environnement.
+    concurrency:
+      group: Deploy-dev
+      cancel-in-progress: false
     uses: DaVinciBot/shared-workflows/.github/workflows/deploy.yml@v8.0.0
     with:
       environment: dev

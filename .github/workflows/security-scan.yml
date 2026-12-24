@@ -3,7 +3,7 @@ name: Security Scan
 # PR (dependency review), main, et chaque semaine pour les nouvelles CVE.
 on:
   pull_request:
-    branches: [dev, staging, main, master, 'release/**', 'hotfix/**']
+    branches: [dev, staging, main]
   push:
     branches: [main]
   schedule:

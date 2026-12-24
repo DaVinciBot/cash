@@ -2,9 +2,9 @@ name: E2E
 
 on:
   push:
-    branches: [staging, main, master]
+    branches: [staging, main]
   pull_request:
-    branches: [staging, main, master, 'release/**', 'hotfix/**']
+    branches: [staging, main]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
