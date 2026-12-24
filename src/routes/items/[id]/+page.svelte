@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button } from '@davincibot/components';
+	import { Button, FileInput } from '@davincibot/components';
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import CampusBadge from '#lib/components/cash/CampusBadge.svelte';
@@ -188,12 +188,11 @@
 				method="POST"
 				use:enhance
 			>
-				<input
+				<FileInput
 					name="file"
-					class="text-dark-light-blue file:border-rule-strong file:bg-dark-blue/60 file:text-light-blue text-xs file:mr-3 file:rounded-lg file:border file:px-3 file:py-1.5"
 					accept={data.attachmentAccept}
+					maxSize={data.attachmentMaxBytes}
 					required
-					type="file"
 				/>
 				<Button size="sm" type="submit" variant="secondary">Joindre</Button>
 			</form>

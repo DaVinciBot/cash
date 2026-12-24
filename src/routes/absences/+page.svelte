@@ -2,6 +2,7 @@
 	import {
 		Button,
 		Checkbox,
+		FileInput,
 		Table,
 		type ParseItems,
 		type TableCell,
@@ -24,6 +25,7 @@
 		absenceRequestErrors,
 		nameFromEmail,
 		PROOF_EXTENSIONS,
+		PROOF_MAX_BYTES,
 		proofError,
 		type AbsenceRequestErrors,
 		type AbsenceStatus
@@ -335,20 +337,23 @@
 				{/if}
 			</label>
 
-			<label class="text-dark-light-blue block text-sm">
-				Pièce justificative <span class="text-dark-light-blue/70"
-					>(facultatif — PDF, PNG ou JPEG, 5 Mo max)</span
-				>
-				<input
+			<div class="text-dark-light-blue text-sm">
+				<label for="absence-proof">
+					Pièce justificative <span class="text-dark-light-blue/70"
+						>(facultatif — PDF, PNG ou JPEG, 5 Mo max)</span
+					>
+				</label>
+				<FileInput
+					id="absence-proof"
 					name="proof"
-					class="text-dark-light-blue mt-1 block w-full text-sm"
+					class="mt-1"
 					accept="application/pdf,image/png,image/jpeg"
-					type="file"
+					maxSize={PROOF_MAX_BYTES}
 				/>
 				{#if proofMessage}
 					<span class="mt-1 block text-xs text-red-400">{proofMessage}</span>
 				{/if}
-			</label>
+			</div>
 
 			<div>
 				<label class="text-dark-light-blue flex items-start gap-2 text-sm">

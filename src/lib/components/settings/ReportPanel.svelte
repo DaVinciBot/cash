@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { Button, Checkbox } from '@davincibot/components';
+	import { Button, Checkbox, FileInput } from '@davincibot/components';
 	import {
+		MAX_REPORT_IMAGE_BYTES,
 		MAX_REPORT_IMAGES,
 		MAX_REPORT_TOTAL_BYTES,
 		REPORT_TYPES,
@@ -10,7 +11,7 @@
 		type ReportType
 	} from '#lib/settings/index.js';
 	import { userdata, type UserData } from '@davincibot/lib';
-	import { ChevronDown, ImagePlus, X } from '@lucide/svelte';
+	import { ChevronDown, X } from '@lucide/svelte';
 	import { onDestroy } from 'svelte';
 
 	let user = $state<UserData>(null);
@@ -18,6 +19,8 @@
 	let title = $state('');
 	let description = $state('');
 	let images = $state<{ file: File; preview: string }[]>([]);
+	// Sélection de FileInput, vidée aussitôt lue : la liste des aperçus fait foi.
+	let pickedFiles = $state<FileList | null>(null);
 	let anonymous = $state<boolean>(false);
 	let submitting = $state<boolean>(false);
 	let errorMessage = $state('');
@@ -33,10 +36,8 @@
 		}
 	});
 
-	function handleFilesChange(e: Event) {
-		const input = e.target as HTMLInputElement;
-		const files = Array.from(input.files ?? []);
-		input.value = '';
+	function handleFilesChange(files: File[]) {
+		pickedFiles = null;
 		errorMessage = '';
 		successMessage = '';
 		for (const file of files) {
@@ -191,20 +192,15 @@
 					</div>
 				{/each}
 				{#if images.length < MAX_REPORT_IMAGES}
-					<label
-						class="border-rule-strong text-dark-light-blue hover:border-light-blue/60 hover:text-light-blue flex size-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed text-xs font-semibold transition"
-					>
-						<ImagePlus class="size-5" />
-						Ajouter
-						<input
-							class="hidden"
-							accept="image/png, image/jpeg, image/webp"
-							disabled={submitting}
-							multiple
-							onchange={handleFilesChange}
-							type="file"
-						/>
-					</label>
+					<FileInput
+						class="self-center"
+						accept="image/png, image/jpeg, image/webp"
+						disabled={submitting}
+						maxSize={MAX_REPORT_IMAGE_BYTES}
+						multiple
+						onchange={handleFilesChange}
+						bind:files={pickedFiles}
+					/>
 				{/if}
 			</div>
 		</div>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Checkbox, FilterChip } from '@davincibot/components';
+	import { Button, Checkbox, FileInput, FilterChip } from '@davincibot/components';
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import FlowFields from '#lib/components/cash/FlowFields.svelte';
@@ -278,12 +278,11 @@
 								}}
 						>
 							<input name="id" type="hidden" value={flow.id} />
-							<input
+							<FileInput
 								name="file"
-								class="text-dark-light-blue text-xs"
 								accept="image/png,image/jpeg,application/pdf"
+								maxSize={data.proofMaxBytes}
 								required
-								type="file"
 							/>
 							<Button size="sm" type="submit" variant="secondary">Déposer</Button>
 							<Button onclick={() => (uploading = null)} size="sm" variant="ghost">annuler</Button>

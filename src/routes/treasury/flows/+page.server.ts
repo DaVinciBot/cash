@@ -79,7 +79,9 @@ export const load: PageServerLoad = async ({ locals, url, depends }) => {
 		view,
 		periodId: selected?.id ?? null,
 		// Conservé pour les écrans qui lisent encore l'exercice sélectionné.
-		fiscalYearId: view === 'fiscal' ? (selected?.id ?? null) : null
+		fiscalYearId: view === 'fiscal' ? (selected?.id ?? null) : null,
+		// #134 — même limite que `addProof`, affichée avant l'envoi.
+		proofMaxBytes: PROOF_MAX_BYTES
 	};
 };
 

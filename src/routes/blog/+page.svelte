@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Stepper } from '@davincibot/components';
+	import { Button, FileInput, Stepper } from '@davincibot/components';
 	import type { Enums, Json } from '@davincibot/database-types';
 	import { getSupabaseBrowserClient, supabaseKey, supabaseUrl } from '@davincibot/lib/supabase';
 	import { Carta, CartaEditor } from 'carta-md';
@@ -86,6 +86,11 @@
 
 	let saving = $state<boolean>(false);
 	let message = $state('');
+	// #134 — limite du bucket `articles` (Supabased, harden_storage_buckets) : un
+	// fichier plus lourd est signalé par FileInput et n'est pas envoyé.
+	const ARTICLE_MAX_BYTES = 10 * 1024 * 1024;
+	let contentFiles = $state<FileList | null>(null);
+	let coverFiles = $state<FileList | null>(null);
 	let selectedSlug = $state('');
 	let saveSteps = $state<StepItem[]>([]);
 
@@ -120,11 +125,10 @@
 
 	const carta = new Carta({ sanitizer: (html) => html });
 
-	async function handleUpload(ev: Event) {
+	async function handleUpload(selected: File[]) {
 		const supabase = getSupabaseBrowserClient();
-		const input = ev.target as HTMLInputElement;
-		const file = input.files?.[0];
-		if (!file) {
+		const file = selected[0];
+		if (!file || file.size > ARTICLE_MAX_BYTES) {
 			return;
 		}
 		try {
@@ -153,8 +157,8 @@
 		} catch {
 			message = 'Erreur upload';
 		} finally {
-			// reset input value to allow re-uploading same file name
-			input.value = '';
+			// Vide la sélection pour pouvoir renvoyer un fichier du même nom.
+			contentFiles = null;
 		}
 	}
 
@@ -484,11 +488,10 @@
 		message = '';
 	}
 
-	async function handleCoverUpload(ev: Event) {
+	async function handleCoverUpload(selected: File[]) {
 		const supabase = getSupabaseBrowserClient();
-		const input = ev.target as HTMLInputElement;
-		const file = input.files?.[0];
-		if (!file) {
+		const file = selected[0];
+		if (!file || file.size > ARTICLE_MAX_BYTES || !file.type.startsWith('image/')) {
 			return;
 		}
 		try {
@@ -514,7 +517,7 @@
 		} catch {
 			message = 'Erreur upload cover';
 		} finally {
-			input.value = '';
+			coverFiles = null;
 		}
 	}
 
@@ -537,14 +540,14 @@
 		<div class="border-rule bg-blue-gray/15 rounded-lg border p-3 md:col-span-2">
 			<div class="mb-2 flex items-center justify-between">
 				<div class="text-sm">Contenu</div>
-				<label class="flex items-center gap-2 text-xs">
+				<div class="flex items-center gap-2 text-xs">
 					<span class="opacity-80">Ajouter un fichier</span>
-					<input
-						class="file:bg-dark-blue/60 hover:file:bg-blue-gray/30 text-xs file:mr-4 file:rounded-lg file:border-0 file:px-2 file:py-1 file:text-xs file:text-white"
+					<FileInput
+						maxSize={ARTICLE_MAX_BYTES}
 						onchange={handleUpload}
-						type="file"
+						bind:files={contentFiles}
 					/>
-				</label>
+				</div>
 			</div>
 			<CartaEditor {carta} bind:value={body} />
 		</div>
@@ -665,11 +668,11 @@
 					bind:value={meta.heroImage}
 				/>
 				<div class="mt-2 flex items-center gap-2">
-					<input
-						class="file:bg-dark-blue/60 hover:file:bg-blue-gray/30 text-xs file:mr-4 file:rounded-lg file:border-0 file:px-2 file:py-1 file:text-xs file:text-white"
+					<FileInput
 						accept="image/*"
+						maxSize={ARTICLE_MAX_BYTES}
 						onchange={handleCoverUpload}
-						type="file"
+						bind:files={coverFiles}
 					/>
 					{#if meta.heroImage}
 						<img
