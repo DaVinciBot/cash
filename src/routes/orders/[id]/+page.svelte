@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Checkbox } from '@davincibot/components';
+	import { Button, Checkbox, PageContainer } from '@davincibot/components';
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import CampusBadge from '#lib/components/cash/CampusBadge.svelte';
@@ -92,7 +92,7 @@
 
 <svelte:head><title>Commande #{order.id} — DaVinciBot</title></svelte:head>
 
-<section class="mx-auto max-w-5xl">
+<PageContainer width="narrow">
 	<a class="text-dark-light-blue hover:text-light-blue text-sm" href={resolve('/orders')}
 		>← Toutes les commandes</a
 	>
@@ -662,7 +662,7 @@
 	<div class="mt-10">
 		<HistoryTimeline entries={data.history} />
 	</div>
-</section>
+</PageContainer>
 
 {#if receiving}
 	<ConfirmDialog

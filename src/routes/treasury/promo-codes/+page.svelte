@@ -2,7 +2,7 @@
 	// Codes promotionnels des fournisseurs (#92, #98) : un seul endroit pour les
 	// codes de l'association, rapprochés des items par domaine pour être suggérés
 	// au moment de commander.
-	import { Button, FilterChip } from '@davincibot/components';
+	import { Button, FilterChip, PageContainer } from '@davincibot/components';
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import { PROMO_STATUS_LABELS, promoStatus, type PromoStatus } from '#lib/promoCodes.js';
@@ -51,7 +51,7 @@
 
 <svelte:head><title>Codes promo — DaVinciBot</title></svelte:head>
 
-<section class="mx-auto max-w-5xl">
+<PageContainer width="wide">
 	<a class="text-dark-light-blue hover:text-light-blue text-sm" href={resolve('/treasury')}
 		>← Trésorerie</a
 	>
@@ -193,4 +193,4 @@
 			</table>
 		</div>
 	{/if}
-</section>
+</PageContainer>

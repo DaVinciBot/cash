@@ -1,6 +1,7 @@
 <script lang="ts">
 	import {
 		Button,
+		PageContainer,
 		Table,
 		type ParseItems,
 		type TableCell,
@@ -70,7 +71,7 @@
 
 <svelte:head><title>Projets — DaVinciBot</title></svelte:head>
 
-<section class="mx-auto max-w-5xl">
+<PageContainer width="wide">
 	<header class="mb-6 flex flex-wrap items-end justify-between gap-4">
 		<div>
 			<h1 class="text-2xl font-bold text-white">Projets</h1>
@@ -188,7 +189,7 @@
 			href={resolve('/budgets')}>l'arbre des budgets</a
 		>, où elle est calculée nœud par nœud.
 	</p>
-</section>
+</PageContainer>
 
 {#if removing}
 	<ConfirmDialog

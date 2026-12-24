@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button } from '@davincibot/components';
+	import { Button, PageContainer } from '@davincibot/components';
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import CampusBadge from '#lib/components/cash/CampusBadge.svelte';
@@ -20,7 +20,7 @@
 
 <svelte:head><title>{item.name} — DaVinciBot</title></svelte:head>
 
-<section class="mx-auto max-w-3xl">
+<PageContainer width="narrow">
 	<a class="text-dark-light-blue hover:text-light-blue text-sm" href={resolve('/')}>← Mes items</a>
 
 	<header class="mt-3 mb-6 flex flex-wrap items-start justify-between gap-4">
@@ -203,4 +203,4 @@
 	<!-- TRANS-NF-50 — « qui, quand » se lit ici et nulle part ailleurs : aucune
 	     colonne d'attribution ne subsiste sur la table. -->
 	<HistoryTimeline entries={data.history} />
-</section>
+</PageContainer>
