@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { absentMembers, demotionPrompt } from '../../src/lib/memberSync';
+import { absentMembers, deactivationPrompt } from '../../src/lib/memberSync';
 
 describe('synchronisation des membres (cash#79)', () => {
 	const emails = new Map([
@@ -22,14 +22,23 @@ describe('synchronisation des membres (cash#79)', () => {
 		expect(absentMembers(['self', 'ghost'], emails, new Set(), 'self')).toEqual([]);
 	});
 
+	it('ignore un compte déjà désactivé', () => {
+		expect(absentMembers(['b', 'c'], emails, new Set(), null, new Set(['b']))).toEqual([
+			{ id: 'c', email: 'carol@example.com' }
+		]);
+	});
+
 	it('cite au plus dix adresses dans la confirmation', () => {
 		const absent = Array.from({ length: 12 }, (_, index) => ({
 			id: String(index),
 			email: `m${String(index)}@example.com`
 		}));
-		const prompt = demotionPrompt(absent);
-		expect(prompt.startsWith('12 membres absents du CSV vont redevenir invités')).toBe(true);
+		const prompt = deactivationPrompt(absent);
+		expect(prompt.startsWith('12 membres absents du CSV vont être désactivés')).toBe(true);
 		expect(prompt).toContain('... et 2 autre(s).');
-		expect(demotionPrompt([])).toBe('');
+		expect(deactivationPrompt(absent.slice(0, 1))).toContain(
+			'1 membre absent du CSV va être désactivé'
+		);
+		expect(deactivationPrompt([])).toBe('');
 	});
 });

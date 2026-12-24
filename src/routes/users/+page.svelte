@@ -9,7 +9,7 @@
 		PROFILE_FIELD_KEYS,
 		readProfileEdits
 	} from '#lib/helpers/profileForm.js';
-	import { absentMembers, demotionPrompt } from '#lib/memberSync.js';
+	import { absentMembers, deactivationPrompt } from '#lib/memberSync.js';
 	import { GLOBAL_ROLE_CATEGORIES, OVERRIDE_PERMISSION_CATEGORIES } from '#lib/rbacCatalog.js';
 	import {
 		Table,
@@ -170,8 +170,8 @@
 	// saisit les arrivées. Attribuer un rôle en plus reste possible, et c'est ce
 	// surplus — pas l'import — qui demande `iam.roles.manage` (`canManageRoles`).
 	const canImportMembers = $derived(canInviteMembers && canManageProjects && canEditProfile);
-	// La synchronisation (cash#79) pose et retire les rôles membre et invité.
-	const canSyncMembers = $derived(canImportMembers && canManageRoles);
+	// La synchronisation (cash#79) garantit le rôle membre et désactive les absents.
+	const canSyncMembers = $derived(canImportMembers && canManageRoles && canUpdateStatus);
 	let pendingInvites = $state<AuthUser[]>([]);
 	let pendingInvitesLoading = $state<boolean>(false);
 	let pendingInvitesError = $state('');
@@ -699,10 +699,21 @@
 		openImport('add');
 	}
 
+	/** Comptes désactivés (`profiles.status`), que la synchronisation laisse tels quels. */
+	async function disabledProfiles(
+		supabase: ReturnType<typeof getSupabaseBrowserClient>
+	): Promise<Set<string>> {
+		const { data, error } = await supabase.from('profiles').select('id').eq('status', 'disabled');
+		if (error) {
+			throw new Error(`Lecture des comptes désactivés impossible : ${error.message}`);
+		}
+		return new Set(data.map((row) => row.id));
+	}
+
 	/**
 	 * `add` invite et rattache les membres du CSV. `sync` (cash#79) fait du CSV
 	 * la liste complète des membres : nom et campus réactualisés, rôle membre
-	 * garanti, et les membres absents du fichier redeviennent invités.
+	 * garanti, et le compte des membres absents du fichier désactivé.
 	 */
 	function openImport(mode: 'add' | 'sync') {
 		const sync = mode === 'sync';
@@ -736,7 +747,7 @@
 					}
 					if (sync && !canSyncMembers) {
 						throw new Error(
-							'La synchronisation pose et retire les rôles membre et invité : iam.roles.manage est nécessaire.'
+							'La synchronisation pose le rôle membre et désactive des comptes : iam.roles.manage et members.profile.status.update sont nécessaires.'
 						);
 					}
 
@@ -790,23 +801,30 @@
 						throw new Error('Impossible de récupérer la liste des utilisateurs existants.');
 					}
 
-					// Synchronisation : on calcule et on fait confirmer les rétrogradations
+					// Synchronisation : on calcule et on fait confirmer les désactivations
 					// avant la moindre écriture.
-					let demoted: { id: string; email: string }[] = [];
+					let deactivated: { id: string; email: string }[] = [];
 					let guests = new Set<string>();
 					const refreshedUsers: string[] = [];
-					const demotedUsers: string[] = [];
+					const deactivatedUsers: string[] = [];
 					if (sync) {
 						const members = await activeRoleHolders(supabase, 'member');
 						guests = await activeRoleHolders(supabase, 'guest');
+						const disabled = await disabledProfiles(supabase);
 						const emailById = new SvelteMap<string, string>();
 						for (const [email, authUser] of existingAuthUsers) {
 							emailById.set(authUser.id, email);
 						}
 						const csvEmails = new Set(users.map((u) => u.email.trim().toLowerCase()));
 						const { data: self } = await supabase.auth.getUser();
-						demoted = absentMembers(members, emailById, csvEmails, self.user?.id ?? null);
-						if (demoted.length > 0 && !window.confirm(demotionPrompt(demoted))) {
+						deactivated = absentMembers(
+							members,
+							emailById,
+							csvEmails,
+							self.user?.id ?? null,
+							disabled
+						);
+						if (deactivated.length > 0 && !window.confirm(deactivationPrompt(deactivated))) {
 							throw new Error('Synchronisation annulée : aucun membre modifié.');
 						}
 					}
@@ -916,22 +934,16 @@
 						}
 					}
 
-					for (const member of demoted) {
+					// Même chemin que l'action « Désactiver » : `set_profile_status`, sous
+					// members.profile.status.update. Rôles et rattachements restent en place.
+					for (const member of deactivated) {
 						try {
-							// Invité d'abord : un échec en route ne laisse jamais un profil sans rôle.
-							await assignImportedRole(supabase, member.id, 'guest');
-							const { error: revokeError } = await supabase.rpc('revoke_global_role', {
-								p_profile: member.id,
-								p_role: 'member'
-							});
-							if (revokeError) {
-								throw new Error(revokeError.message);
-							}
-							demotedUsers.push(member.email);
+							await updateAuthUserStatus(member.id, 'disabled');
+							deactivatedUsers.push(member.email);
 						} catch (error) {
 							failures.push({
 								email: member.email,
-								message: `Passage en invité impossible : ${(error as Error | null)?.message ?? 'erreur inconnue'}`
+								message: `Désactivation impossible : ${(error as Error | null)?.message ?? 'erreur inconnue'}`
 							});
 						}
 					}
@@ -941,7 +953,7 @@
 						updatedUsers.length === 0 &&
 						alreadyLinked.length === 0 &&
 						refreshedUsers.length === 0 &&
-						demotedUsers.length === 0
+						deactivatedUsers.length === 0
 					) {
 						const firstFailure = failures[0];
 						throw new Error(
@@ -974,9 +986,9 @@
 							`${String(refreshedUsers.length)} membre(s) réactualisé(s) : nom, campus et rôle membre.`
 						);
 					}
-					if (demotedUsers.length > 0) {
+					if (deactivatedUsers.length > 0) {
 						messageParts.push(
-							`${String(demotedUsers.length)} membre(s) absent(s) du CSV repassé(s) en invité.`
+							`${String(deactivatedUsers.length)} membre(s) absent(s) du CSV désactivé(s).`
 						);
 					}
 					if (
