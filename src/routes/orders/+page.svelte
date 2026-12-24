@@ -95,7 +95,9 @@
 								href={resolve('/orders/[id]', { id: String(order.id) })}
 							>
 								<div class="flex flex-wrap items-center gap-3">
-									<span class="font-medium text-white">Commande #{order.id}</span>
+									<span class="font-medium text-white">
+										Commande #{order.id}{order.merchant ? ` · ${order.merchant}` : ''}
+									</span>
 									<StateBadge
 										badge={ORDER_STATE_BADGES[order.state]}
 										icon={ORDER_STATE_ICONS[order.state]}
@@ -107,6 +109,9 @@
 										{euro.format(order.amountTtc + order.shippingCostTtc)}
 									</span>
 								</div>
+								{#if order.itemsLabel}
+									<p class="text-light-blue mt-1 truncate text-sm">{order.itemsLabel}</p>
+								{/if}
 								<p class="text-dark-light-blue mt-1 text-sm">
 									{order.itemCount} item(s)
 									{#if order.itemCount > 0 && order.state !== 'pending_treso'}
