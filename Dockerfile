@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:24.19.0-trixie-slim AS base
+FROM node:26.15.1-trixie-slim AS base
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
@@ -33,7 +33,7 @@ COPY . .
 
 RUN pnpm build
 
-FROM node:24.19.0-trixie-slim AS runner
+FROM node:26.15.1-trixie-slim AS runner
 
 ENV NODE_ENV=production
 ENV PLAYWRIGHT_BROWSERS_PATH=/app/.playwright
