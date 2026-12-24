@@ -4,7 +4,10 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - '@davincibot/*'
 overrides:
-  postcss-selector-parser: ^7.1.6
+  postcss-selector-parser: ^7.1.8
   source-map-js: '>=1.2.2'
   devalue: '>=5.9.3'
-  undici: '>=8.10.2'
+  undici: '>=8.12.2'
+  brace-expansion: ^5.0.12
+  cross-spawn: ^7.1.1
+  minimatch: ^11.0.8
