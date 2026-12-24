@@ -292,9 +292,9 @@ export interface OrderSummary {
 	/** Date qui trie la ligne : passation si la commande est passée, création sinon (CMD-F-86). */
 	sortDate: string;
 	/**
-	 * #147 — site marchand, quand tous les items liés viennent du même domaine :
-	 * nom du partenariat ou fournisseur du code promo de ce domaine, à défaut le
-	 * domaine lui-même (`cash.items.domain`). `null` sinon.
+	 * #147 — site marchand : nom du partenariat ou fournisseur du code promo du
+	 * domaine, à défaut le domaine lui-même (`cash.items.domain`) ; « Plusieurs
+	 * sites » si les items viennent de plusieurs domaines ; `null` sans lien.
 	 */
 	merchant: string | null;
 	/** #147 — noms des items, trois au plus puis « +N » : « Moteur, Courroie, Vis, +2 ». */
@@ -311,17 +311,23 @@ export function summarizeItemNames(names: string[], shown = ORDER_ITEM_NAMES_SHO
 	return hidden > 0 ? [...visible, `+${String(hidden)}`].join(', ') : visible.join(', ');
 }
 
+/** Libellé d'une commande dont les items viennent de plusieurs sites (#147). */
+export const SEVERAL_MERCHANTS = 'Plusieurs sites';
+
 /**
  * Site marchand d'une commande (#147) : un seul domaine distinct parmi ses
- * items liés, affiché sous son nom lisible s'il est connu. Plusieurs domaines,
- * ou aucun lien, ne désignent pas de marchand.
+ * items liés, affiché sous son nom lisible s'il est connu ; « Plusieurs sites »
+ * pour plusieurs domaines ; `null` quand aucun item n'a de lien.
  */
 export function orderMerchant(
 	domains: (string | null)[],
 	readableNames: ReadonlyMap<string, string>
 ): string | null {
 	const distinct = new Set(domains.filter((d): d is string => d !== null && d.length > 0));
-	if (distinct.size !== 1) {
+	if (distinct.size > 1) {
+		return SEVERAL_MERCHANTS;
+	}
+	if (distinct.size === 0) {
 		return null;
 	}
 	const [domain] = distinct;
@@ -564,6 +570,8 @@ export interface OrderDetail {
 	createdAt: string;
 	orderedAt: string | null;
 	deliveredAt: string | null;
+	/** #147 — même libellé que la liste des commandes (voir `OrderSummary.merchant`). */
+	merchant: string | null;
 	items: OrderItem[];
 	shares: OrderShare[];
 }
@@ -583,7 +591,7 @@ export async function orderDetail(supabase: Client, id: number): Promise<OrderDe
 		return null;
 	}
 
-	const [{ data: items }, { data: shares }, { data: year }] = await Promise.all([
+	const [{ data: items }, { data: shares }, { data: year }, readableNames] = await Promise.all([
 		supabase
 			.schema('cash')
 			.from('items')
@@ -602,7 +610,8 @@ export async function orderDetail(supabase: Client, id: number): Promise<OrderDe
 			.from('school_years')
 			.select('label')
 			.eq('id', order.school_year_id)
-			.maybeSingle()
+			.maybeSingle(),
+		merchantNames(supabase)
 	]);
 
 	const rows = items ?? [];
@@ -647,6 +656,10 @@ export async function orderDetail(supabase: Client, id: number): Promise<OrderDe
 		createdAt: order.created_at,
 		orderedAt: order.ordered_at,
 		deliveredAt: order.delivered_at,
+		merchant: orderMerchant(
+			rows.map((i) => i.domain),
+			readableNames
+		),
 		items: rows.map((i) => ({
 			id: i.id,
 			name: i.name,

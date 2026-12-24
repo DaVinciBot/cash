@@ -130,8 +130,11 @@ describe('libellé des commandes (#147)', () => {
 		expect(orderMerchant(['rs-online', null], names)).toBe('rs-online');
 	});
 
-	it("n'affiche aucun site pour plusieurs domaines ou sans lien", () => {
-		expect(orderMerchant(['mouser', 'amazon'], names)).toBeNull();
+	it('affiche « Plusieurs sites » pour des items de plusieurs domaines', () => {
+		expect(orderMerchant(['mouser', 'amazon', null], names)).toBe('Plusieurs sites');
+	});
+
+	it("n'affiche aucun site sans lien", () => {
 		expect(orderMerchant([null, null], names)).toBeNull();
 		expect(orderMerchant([], names)).toBeNull();
 	});
