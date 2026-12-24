@@ -154,9 +154,11 @@
 			{/if}
 			<FlowFields
 				accounts={data.accounts}
+				currentUserId={data.currentUserId}
 				fiscalYears={data.periods.fiscalYears}
 				{flow}
 				leaves={data.leaves}
+				members={data.members}
 				onCancel={() => (editing = null)}
 				{today}
 			/>
@@ -226,6 +228,7 @@
 					<p class="text-dark-light-blue mt-1 text-sm">
 						{day.format(new Date(flow.occurredOn))} · {flow.accountName} · {flow.fiscalYearLabel}
 						{#if flow.budgetName}· {flow.budgetName}{/if}
+						{#if flow.executedByName}· par {flow.executedByName}{/if}
 						{#if flow.isReconciled}· <span class="text-emerald-300">pointé</span>{/if}
 					</p>
 					<!-- #90 — le budget d'un flux de commande se lit dans ses quotes-parts. -->
