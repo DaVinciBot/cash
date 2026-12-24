@@ -101,6 +101,8 @@ export interface SlotFieldsConfig {
 	/** Valeurs choisies (`a:<id>`, `p:<id>`). */
 	priorityGroups?: string[];
 	onPriorityGroupsChange?: (values: string[]) => void;
+	/** formation#45 — session réservée à ces groupes, jamais ouverte aux autres. */
+	priorityExclusive?: boolean;
 }
 
 export type CapacityMode = 'separate' | 'shared';
@@ -139,7 +141,8 @@ export function buildSlotFields({
 	onCapacityModeChange,
 	priorityOptions = [],
 	priorityGroups = [],
-	onPriorityGroupsChange
+	onPriorityGroupsChange,
+	priorityExclusive = false
 }: SlotFieldsConfig) {
 	const baseTrainingId = selectedTrainingId ?? slot?.training_id ?? null;
 	const baseTraining = baseTrainingId
@@ -313,6 +316,18 @@ export function buildSlotFields({
 							);
 							return undefined;
 						}
+					}
+				]),
+		// formation#45 — sans groupe choisi, la case n'a pas d'effet : elle n'est pas proposée.
+		...(priorityOptions.length === 0 || priorityGroups.length === 0
+			? []
+			: [
+					{
+						name: 'Réservée à ces groupes (jamais ouverte aux autres)',
+						id: 'priority_exclusive',
+						type: 'checkbox',
+						wide: true,
+						checked: priorityExclusive
 					}
 				]),
 		{

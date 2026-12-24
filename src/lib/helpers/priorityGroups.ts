@@ -89,6 +89,43 @@ async function currentGroups(supabase: Client, slotId: number) {
 	return data ?? [];
 }
 
+/**
+ * formation#45 — session réservée à ses groupes (`training_slot.priority_exclusive`) :
+ * jamais libérée à J-1, inscription refusée aux autres (DVB24). Lève si la lecture échoue.
+ */
+export async function slotPriorityExclusive(supabase: Client, slotId: number): Promise<boolean> {
+	const { data, error } = await (
+		supabase as unknown as {
+			schema: (name: 'formation') => {
+				from: (table: 'training_slot') => {
+					select: (columns: 'priority_exclusive') => {
+						eq: (
+							column: 'id',
+							value: number
+						) => {
+							maybeSingle: () => Result<{ priority_exclusive: boolean | null }>;
+						};
+					};
+				};
+			};
+		}
+	)
+		.schema('formation')
+		.from('training_slot')
+		.select('priority_exclusive')
+		.eq('id', slotId)
+		.maybeSingle();
+	if (error) {
+		throw new Error(error.message);
+	}
+	return data?.priority_exclusive === true;
+}
+
+/** N'a de sens qu'avec au moins un groupe prioritaire. */
+export function effectivePriorityExclusive(checked: boolean, groups: readonly string[]): boolean {
+	return checked && groups.length > 0;
+}
+
 /** Valeurs des groupes prioritaires d'une session ; lève si la lecture échoue. */
 export async function slotPriorityGroups(supabase: Client, slotId: number): Promise<string[]> {
 	return (await currentGroups(supabase, slotId)).map(priorityValue);
