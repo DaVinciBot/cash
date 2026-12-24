@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import CampusBadge from '#lib/components/cash/CampusBadge.svelte';
+	import ItemName from '#lib/components/cash/ItemName.svelte';
 	import ItemStateBadge from '#lib/components/cash/ItemStateBadge.svelte';
 	import { ITEM_STATE_BADGES, ITEM_STATES, type ItemState } from '#lib/types/domain.js';
 	import { Button, Checkbox, FilterChip } from '@davincibot/components';
@@ -291,7 +292,7 @@
 								>
 									<div class="min-w-0 flex-1">
 										<div class="flex flex-wrap items-center gap-2">
-											<span class="truncate font-medium text-white">{item.name}</span>
+											<ItemName name={item.name} link={item.link} />
 											<ItemStateBadge compact state={item.state} />
 										</div>
 										<p class="text-dark-light-blue mt-1 text-xs">
