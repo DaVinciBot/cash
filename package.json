@@ -50,8 +50,8 @@
 	},
 	"dependencies": {
 		"@davincibot/components": "^8.3.0",
-		"@davincibot/database-types": "^4.11.0",
-		"@davincibot/lib": "^7.1.0",
+		"@davincibot/database-types": "^4.13.0",
+		"@davincibot/lib": "^7.2.0",
 		"@lucide/svelte": "^1.52.0",
 		"@simplewebauthn/browser": "^14.0.0",
 		"@supabase/phoenix": "^0.4.5",

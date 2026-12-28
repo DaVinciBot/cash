@@ -385,7 +385,7 @@
 				slug,
 				body,
 				state: articleState,
-				data: meta as unknown as Json
+				data: meta as unknown as NonNullable<Json>
 			};
 			// upsert by primary key (slug)
 			const { error } = await supabase.from('blog').upsert(row).select('slug').single();
