@@ -1,3 +1,4 @@
+import type { SlotCapacity } from '#lib/helpers/trainingForms.js';
 import { SLOT_STATUS_BADGES, TRAINING_CATEGORY_BADGES } from '#lib/helpers/trainingOptions.js';
 import type { TableCell, TableRow } from '@davincibot/components';
 import type {
@@ -64,6 +65,7 @@ interface SlotRawItem {
 	duration_hours: number;
 	on_site_seats: number | null;
 	remote_seats: number | null;
+	shared_seats?: number | null;
 	location: string | null;
 	video_conference_link: string | null;
 	excusable: boolean;
@@ -97,7 +99,7 @@ export function createTrainingTableItems(data: TrainingRawItem[], badgeCell: Bad
 }
 
 export function createSlotTableItems(data: SlotRawItem[], badgeCell: BadgeCell) {
-	const index = new Map<number, TrainingSlotListItem>(
+	const index = new Map<number, TrainingSlotListItem & SlotCapacity>(
 		data.map((slot) => [
 			slot.id,
 			{
@@ -111,6 +113,7 @@ export function createSlotTableItems(data: SlotRawItem[], badgeCell: BadgeCell) 
 				duration_hours: slot.duration_hours,
 				on_site_seats: slot.on_site_seats,
 				remote_seats: slot.remote_seats,
+				shared_seats: slot.shared_seats ?? null,
 				on_site_registered: null,
 				remote_registered: null,
 				on_site_waitlisted: null,

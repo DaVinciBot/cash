@@ -373,6 +373,7 @@ export interface SlotRow {
 	duration_hours: number;
 	on_site_seats: number | null;
 	remote_seats: number | null;
+	shared_seats?: number | null;
 	training_id: number;
 	name: string | null;
 	category: string | null;
@@ -393,7 +394,7 @@ export function toStatsSlots(rows: SlotRow[]): StatsSlot[] {
 		durationHours: row.duration_hours,
 		// Une capacité non renseignée n'est pas une place offerte : elle vaut zéro,
 		// et le remplissage devient « — » plutôt qu'un taux inventé.
-		seats: (row.on_site_seats ?? 0) + (row.remote_seats ?? 0),
+		seats: (row.on_site_seats ?? 0) + (row.remote_seats ?? 0) + (row.shared_seats ?? 0),
 		trainingId: row.training_id,
 		trainingName: row.name ?? 'Formation',
 		category: (row.category ?? 'other') as TrainingCategory,
@@ -419,7 +420,7 @@ export async function fetchStatsSlots(
 		.schema('formation')
 		.from('training_slot_expanded_view')
 		.select(
-			'id, start, duration_hours, on_site_seats, remote_seats, training_id, name, category, trainer_username'
+			'id, start, duration_hours, on_site_seats, remote_seats, shared_seats, training_id, name, category, trainer_username'
 		)
 		.eq('status', 'done')
 		.gte('start', `${shiftDays(range.from, -1)}T00:00:00Z`)

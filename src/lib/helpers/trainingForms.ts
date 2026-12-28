@@ -109,7 +109,7 @@ export const CAPACITY_MODE_OPTIONS: { value: CapacityMode; text: string }[] = [
  * `shared_seats` arrive avec la prochaine version de `@davincibot/lib`
  * (DaVinciBot/packages#66) : d'ici là, il se lit par ce type local.
  */
-interface SlotCapacity {
+export interface SlotCapacity {
 	shared_seats?: number | null;
 }
 
@@ -119,6 +119,52 @@ const sharedSeatsOf = (slot: object | null) =>
 /** Mode d'une session existante : communes dès qu'une capacité commune est posée. */
 export function capacityModeOf(slot: object | null): CapacityMode {
 	return sharedSeatsOf(slot) === null ? 'separate' : 'shared';
+}
+
+/**
+ * Erreurs de saisie des places (formation#47). Vide, un type de places n'est pas
+ * proposé ; à zéro, il l'est, mais sans place. Hors brouillon, la session offre au
+ * moins une place au total : même règle que `training_slot_status_check` en base.
+ */
+export function seatErrors({
+	mode,
+	status,
+	onSiteSeats,
+	remoteSeats,
+	sharedSeats
+}: {
+	mode: CapacityMode;
+	status: string;
+	onSiteSeats: number | null;
+	remoteSeats: number | null;
+	sharedSeats: number | null;
+}): Record<string, string> {
+	const invalid = (seats: number | null) =>
+		seats !== null && (!Number.isInteger(seats) || seats < 0);
+	const errors: Record<string, string> = {};
+	if (mode === 'shared') {
+		if (sharedSeats === null || invalid(sharedSeats)) {
+			errors.shared_seats = 'Indiquez le nombre de places communes.';
+		} else if (status !== 'draft' && sharedSeats === 0) {
+			errors.shared_seats = 'Hors brouillon, la session doit offrir au moins une place.';
+		}
+		return errors;
+	}
+	if (invalid(onSiteSeats)) {
+		errors.on_site_seats = 'Indiquez un nombre entier de places, ou laissez vide.';
+	}
+	if (invalid(remoteSeats)) {
+		errors.remote_seats = 'Indiquez un nombre entier de places, ou laissez vide.';
+	}
+	if (
+		Object.keys(errors).length === 0 &&
+		status !== 'draft' &&
+		(onSiteSeats ?? 0) + (remoteSeats ?? 0) === 0
+	) {
+		errors.on_site_seats =
+			'Hors brouillon, la session doit offrir au moins une place, sur site ou à distance.';
+	}
+	return errors;
 }
 
 export function buildSlotFields({
@@ -258,6 +304,7 @@ export function buildSlotFields({
 						id: 'on_site_seats',
 						type: 'number',
 						min: 0,
+						placeholder: 'Vide : non proposé',
 						value: slot?.on_site_seats ?? ''
 					},
 					{
@@ -265,6 +312,7 @@ export function buildSlotFields({
 						id: 'remote_seats',
 						type: 'number',
 						min: 0,
+						placeholder: 'Vide : non proposé',
 						value: slot?.remote_seats ?? ''
 					}
 				]),
