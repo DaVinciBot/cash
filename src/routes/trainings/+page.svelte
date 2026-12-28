@@ -6,15 +6,20 @@
 	import AdminHeader from '#lib/components/training/admin/AdminHeader.svelte';
 	import AdminSlotSection from '#lib/components/training/admin/AdminSlotSection.svelte';
 	import AdminTrainingSection from '#lib/components/training/admin/AdminTrainingSection.svelte';
+	import SessionModal from '#lib/components/training/admin/SessionModal.svelte';
 	import {
-		buildSlotFields,
 		buildSummaryFields,
 		buildTrainingFields,
-		type ProfileOption,
-		type SlotFieldsConfig,
 		defaultAnnouncementWeek,
 		matchProfiles
 	} from '#lib/helpers/trainingForms.js';
+	import type { SessionPriority, sessionPayload } from '#lib/helpers/sessionForm.js';
+	import {
+		priorityGroupOptions,
+		slotPriorityExclusive,
+		slotPriorityGroups
+	} from '#lib/helpers/priorityGroups.js';
+	import { saveSession } from '#lib/helpers/saveSession.js';
 	import { categoryOptions, statusOptions } from '#lib/helpers/trainingOptions.js';
 	import { createSlotTableItems, createTrainingTableItems } from '#lib/helpers/trainingTables.js';
 	import type { TableCell, TableRow } from '@davincibot/components';
@@ -22,18 +27,13 @@
 	import type { CrudField } from '#lib/types/crud.js';
 	import {
 		createTraining,
-		createTrainingSlot,
 		getTrainingList,
 		getTrainingSlots,
-		parseParisDatetimeLocal,
 		triggerTableRefresh,
 		updateTraining,
-		updateTrainingSlot,
-		type SlotStatus,
 		type TrainingCategory,
 		type TrainingListItem,
-		type TrainingSlotListItem,
-		type UpdateTrainingSlotPayload
+		type TrainingSlotListItem
 	} from '@davincibot/lib';
 	import { getSupabaseBrowserClient } from '@davincibot/lib/supabase';
 	import { onMount } from 'svelte';
@@ -52,7 +52,6 @@
 
 	let trainings: TrainingListItem[] = $state([]);
 	let slots: TrainingSlotListItem[] = $state([]);
-	let profiles: ProfileOption[] = [];
 	let loading = $state<boolean>(false);
 	let error: string | null = $state(null);
 	let formError: string | null = $state(null);
@@ -62,9 +61,9 @@
 	let editingTraining = $state<TrainingListItem | null>(null);
 	let editingSlot = $state<TrainingSlotListItem | null>(null);
 	let trainingFields = $state<CrudField[]>([]);
-	let slotFields = $state<CrudField[]>([]);
-	let selectedTrainerId: string | null = $state(null);
-	let selectedTrainingId: number | null = $state(null);
+	// Session créée dont les groupes n'ont pas pu être enregistrés : réessayer la
+	// complète, au lieu d'en créer une seconde.
+	let createdSlotId: number | null = null;
 	let summaryFrom = '';
 	let summaryTo = '';
 	let summaryText = '';
@@ -96,7 +95,7 @@ DVBisous ! :robot:`;
 	const slotDbInfo = {
 		schema: 'formation',
 		table: 'training_slot_expanded_view',
-		key: 'id,training_id,name,description,prerequisites,category,start,duration_hours,on_site_seats,remote_seats,location,video_conference_link,excusable,status,trainer_id,trainer_username,trainer_avatar_url',
+		key: 'id,training_id,name,description,prerequisites,category,start,duration_hours,on_site_seats,remote_seats,shared_seats,location,video_conference_link,excusable,status,trainer_id,trainer_username,trainer_avatar_url',
 		ordering: 'start:desc'
 	};
 	let trainingIndex = new Map<number, TrainingListItem>();
@@ -131,44 +130,6 @@ DVBisous ! :robot:`;
 		);
 	}
 
-	async function searchTrainings(search: string) {
-		const supabaseClient = getSupabaseBrowserClient();
-		const { data, error } = await supabaseClient
-			.schema('formation')
-			.from(trainingDbInfo.table)
-			.select('id, name')
-			.ilike('name', `%${search}%`)
-			.order('name')
-			.range(0, 6);
-
-		if (error) {
-			return [];
-		}
-
-		return data.map((training: { id: number; name: string }) => ({
-			id: training.id,
-			value: String(training.id),
-			text: training.name
-		}));
-	}
-
-	async function loadProfiles() {
-		const supabaseClient = getSupabaseBrowserClient();
-		const { data, error: profilesError } = await supabaseClient
-			.from('profiles')
-			.select('id, username, avatar_url')
-			.order('username');
-		if (profilesError) {
-			throw profilesError;
-		}
-		profiles = data.map(
-			(profile: { id: string; username: string | null; avatar_url: string | null }) => ({
-				...profile,
-				email: null
-			})
-		);
-	}
-
 	async function loadData() {
 		const supabaseClient = getSupabaseBrowserClient();
 		loading = true;
@@ -180,7 +141,6 @@ DVBisous ! :robot:`;
 			]);
 			trainings = trainingList;
 			slots = slotList;
-			await loadProfiles();
 		} catch {
 			error = "Impossible de charger l'espace admin.";
 		} finally {
@@ -196,72 +156,21 @@ DVBisous ! :robot:`;
 	}
 
 	function openSlotModal(slot: TrainingSlotListItem | null = null) {
-		formError = null;
 		editingSlot = slot;
-		selectedTrainerId = slot?.trainer_id ?? null;
-		selectedTrainingId = slot?.training_id ?? null;
-		const rebuildSlotFields = (nextTrainingId: number | null) => {
-			const previousFields = slotFields;
-			const nextConfig: SlotFieldsConfig = {
-				slot,
-				trainings,
-				profiles,
-				searchTrainings,
-				searchProfiles,
-				selectedTrainingId: nextTrainingId,
-				onTrainerChange: (nextId: string | null) => {
-					selectedTrainerId = nextId;
-				},
-				onTrainingChange: (nextId: number | null) => {
-					selectedTrainingId = nextId;
-					rebuildSlotFields(nextId);
-				}
-			};
-			const nextFields = buildSlotFields(nextConfig);
-
-			const previousById = new Map(
-				previousFields.filter((field) => field.id).map((field) => [field.id, field])
-			);
-
-			slotFields = nextFields.map((nextField): CrudField => {
-				const field: CrudField = nextField;
-				const previous = field.id ? previousById.get(field.id) : null;
-				if (!previous || field.id === 'training_id') {
-					return field;
-				}
-				if (previous.value !== undefined) {
-					field.value = previous.value;
-				}
-				if (previous.checked !== undefined) {
-					field.checked = previous.checked;
-				}
-				if (previous.data !== undefined) {
-					field.data = previous.data;
-				}
-				if (previous.image !== undefined) {
-					field.image = previous.image;
-				}
-				return field;
-			});
-			selectedTrainingId = nextTrainingId;
-		};
-		const slotConfig: SlotFieldsConfig = {
-			slot,
-			trainings,
-			profiles,
-			searchTrainings,
-			searchProfiles,
-			selectedTrainingId,
-			onTrainerChange: (nextId: string | null) => {
-				selectedTrainerId = nextId;
-			},
-			onTrainingChange: (nextId: number | null) => {
-				selectedTrainingId = nextId;
-				rebuildSlotFields(nextId);
-			}
-		};
-		slotFields = buildSlotFields(slotConfig);
+		createdSlotId = null;
 		showSlotModal = true;
+	}
+
+	/** formation#52, formation#45 — groupes prioritaires proposés et choisis. */
+	async function loadPriority(): Promise<SessionPriority> {
+		const supabaseClient = getSupabaseBrowserClient();
+		const slotId = editingSlot?.slot_id;
+		const [options, groups, exclusive] = await Promise.all([
+			priorityGroupOptions(supabaseClient),
+			slotId === undefined ? [] : slotPriorityGroups(supabaseClient, slotId),
+			slotId === undefined ? false : slotPriorityExclusive(supabaseClient, slotId)
+		]);
+		return { options, groups, exclusive };
 	}
 
 	function closeTrainingModal() {
@@ -273,9 +182,6 @@ DVBisous ! :robot:`;
 	function closeSlotModal() {
 		showSlotModal = false;
 		editingSlot = null;
-		selectedTrainerId = null;
-		selectedTrainingId = null;
-		slotFields = [];
 	}
 
 	function openSummaryModal() {
@@ -343,123 +249,22 @@ DVBisous ! :robot:`;
 		}
 	}
 
-	async function handleSlotSubmit(event: Event) {
-		const supabaseClient = getSupabaseBrowserClient();
-		event.preventDefault();
-		const form = document.querySelector<HTMLFormElement>('#SlotModal form');
-		if (!form) {
-			return;
-		}
-		const formData = new FormData(form);
-		const trainingField = slotFields.find((field) => field.id === 'training_id');
-		const trainingFromField = trainingField?.data ?? null;
-		const trainingFromForm = Number(formData.get('training_id'));
-		const trainingCandidate =
-			selectedTrainingId ??
-			(trainingFromField !== null && trainingFromField !== ''
-				? Number(trainingFromField)
-				: trainingFromForm);
-		const trainingId = Number.isNaN(trainingCandidate) ? 0 : trainingCandidate;
-		const startInput = getFormString(formData, 'start');
-		const duration = Number(formData.get('duration_hours'));
-		const statusStr = getFormString(formData, 'status') || 'draft';
-		const status = statusStr as SlotStatus;
-		const onSiteSeatsRaw = getFormString(formData, 'on_site_seats');
-		const remoteSeatsRaw = getFormString(formData, 'remote_seats');
-		const location = getFormString(formData, 'location').trim() || null;
-		const videoLink = getFormString(formData, 'video_conference_link').trim() || null;
-		const excusable = formData.has('excusable');
-		const startIso = startInput ? parseParisDatetimeLocal(startInput) : '';
-		const onSiteSeats = onSiteSeatsRaw === '' ? null : Number(onSiteSeatsRaw);
-		const remoteSeats = remoteSeatsRaw === '' ? null : Number(remoteSeatsRaw);
-		const trainerId = selectedTrainerId ?? '';
-		const customName = getFormString(formData, 'custom_name').trim() || null;
-		const customDescription = getFormString(formData, 'custom_description').trim() || null;
-		const customPrerequisites = getFormString(formData, 'custom_prerequisites').trim() || null;
-		const baseTraining = trainings.find((training) => training.training_id === trainingId) ?? null;
-		const baseName = baseTraining?.name ?? null;
-		const baseDescription = baseTraining?.description ?? null;
-		const basePrerequisites = baseTraining?.prerequisites ?? null;
-
-		formError = null;
-		const slotErrors: Record<string, string> = {};
-		if (!trainingId) {
-			slotErrors.training_id = 'La formation est obligatoire.';
-		}
-		if (!trainerId) {
-			slotErrors.trainer_id = 'Le ou la formateur·ice est obligatoire.';
-		}
-		if (!startIso) {
-			slotErrors.start = 'La date de début est obligatoire.';
-		}
-		if (!duration || duration <= 0) {
-			slotErrors.duration_hours = 'La durée est obligatoire.';
-		}
-		if (!statusOptions.some((option) => option.value === statusStr)) {
-			slotErrors.status = 'Le statut est obligatoire.';
-		}
-		if (applyFieldErrors(slotFields, slotErrors)) {
-			return;
-		}
-
-		try {
-			if (editingSlot) {
-				const updates: UpdateTrainingSlotPayload & {
-					custom_name?: string | null;
-					custom_description?: string | null;
-					custom_prerequisites?: string | null;
-				} = {
-					training_id: trainingId,
-					trainer_id: trainerId,
-					start: startIso,
-					duration_hours: duration,
-					on_site_seats: onSiteSeats,
-					remote_seats: remoteSeats,
-					location,
-					video_conference_link: videoLink,
-					excusable,
-					status
-				};
-				if (customName && customName !== baseName) {
-					updates.custom_name = customName;
-				}
-				if (customDescription && customDescription !== baseDescription) {
-					updates.custom_description = customDescription;
-				}
-				if (customPrerequisites && customPrerequisites !== basePrerequisites) {
-					updates.custom_prerequisites = customPrerequisites;
-				}
-
-				await updateTrainingSlot(supabaseClient, editingSlot.slot_id, {
-					...updates
-				});
-			} else {
-				await createTrainingSlot(supabaseClient, {
-					training_id: trainingId,
-					custom_name: customName && customName !== baseName ? customName : null,
-					custom_description:
-						customDescription && customDescription !== baseDescription ? customDescription : null,
-					custom_prerequisites:
-						customPrerequisites && customPrerequisites !== basePrerequisites
-							? customPrerequisites
-							: null,
-					trainer_id: trainerId,
-					start: startIso,
-					duration_hours: duration,
-					on_site_seats: onSiteSeats,
-					remote_seats: remoteSeats,
-					location,
-					video_conference_link: videoLink,
-					excusable,
-					status
-				});
+	async function saveSlot(
+		payload: ReturnType<typeof sessionPayload>,
+		priority: SessionPriority | null
+	) {
+		await saveSession(
+			getSupabaseBrowserClient(),
+			editingSlot?.slot_id ?? createdSlotId,
+			payload,
+			priority,
+			(slotId) => {
+				createdSlotId = slotId;
 			}
-			await loadData();
-			triggerTableRefresh(slotTableTopic);
-			closeSlotModal();
-		} catch {
-			formError = "Impossible d'enregistrer le slot.";
-		}
+		);
+		closeSlotModal();
+		await loadData();
+		triggerTableRefresh(slotTableTopic);
 	}
 
 	function parseTrainingItems(data: unknown[]) {
@@ -718,6 +523,9 @@ DVBisous ! :robot:`;
 			onAddSlot={() => {
 				openSlotModal();
 			}}
+			onEditSlot={(slot: TrainingSlotListItem) => {
+				openSlotModal(slot);
+			}}
 			{onSlotRowClick}
 			{parseSlotItems}
 			{slotDbInfo}
@@ -738,15 +546,13 @@ DVBisous ! :robot:`;
 </section>
 
 {#if showSlotModal}
-	<CrudForm
-		id="SlotModal"
-		action={editingSlot ? 'Modifier' : 'Ajouter'}
-		error={formError}
-		fields={slotFields}
+	<SessionModal
+		slot={editingSlot}
+		{loadPriority}
 		onClose={closeSlotModal}
-		onSubmit={handleSlotSubmit}
-		type="session"
-		type_accord="une"
+		onSave={saveSlot}
+		{searchProfiles}
+		{trainings}
 	/>
 {/if}
 

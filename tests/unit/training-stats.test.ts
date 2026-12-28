@@ -298,6 +298,26 @@ describe('lecture des lignes de la base', () => {
 		expect(mapped).toMatchObject({ seats: 10, attendees: ['Fay'], trainerName: 'Courrieu' });
 	});
 
+	it('compte les places communes', () => {
+		const [mapped] = toStatsSlots([
+			{
+				id: 8,
+				start: '2026-04-08T10:00:00Z',
+				duration_hours: 2,
+				on_site_seats: null,
+				remote_seats: null,
+				shared_seats: 12,
+				training_id: 10,
+				name: 'Impression résine',
+				category: 'code',
+				trainer_username: null,
+				registration: []
+			}
+		]);
+
+		expect(mapped?.seats).toBe(12);
+	});
+
 	it("compte zéro place quand la capacité n'est pas renseignée", () => {
 		const [mapped] = toStatsSlots([
 			{
