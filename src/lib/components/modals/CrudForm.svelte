@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Checkbox, OverlayBackdrop } from '@davincibot/components';
+	import { Button, Checkbox, FileInput, OverlayBackdrop } from '@davincibot/components';
 	import type {
 		AutocompleteCompletion,
 		CrudField,
@@ -218,51 +218,41 @@
 										value={stringValue(field.value)}
 										use:autogrow></textarea>
 								{:else if field.type === 'img'}
-									<input
+									<FileInput
 										id={fieldId(field)}
 										name={fieldId(field)}
-										class="hidden"
 										accept="image/png, image/jpeg"
-										onchange={field.onChange ??
-											((e: Event) => {
-												const file = filesFromEvent(e)[0];
-												if (file) {
-													const reader = new FileReader();
-													reader.onload = (fileEvent) => {
-														const result = fileEvent.target?.result;
-														if (typeof result === 'string') {
-															field.value = result;
-														}
-													};
-													reader.readAsDataURL(file);
-												}
-											})}
-										type="file"
+										onchange={(_files, event) => {
+											void (
+												field.onChange ??
+												((e: Event) => {
+													const file = filesFromEvent(e)[0];
+													if (file) {
+														const reader = new FileReader();
+														reader.onload = (fileEvent) => {
+															const result = fileEvent.target?.result;
+															if (typeof result === 'string') {
+																field.value = result;
+															}
+														};
+														reader.readAsDataURL(file);
+													}
+												})
+											)(event);
+										}}
 									/>
-									<label
-										class="focus:border-light-blue/70 border-rule-strong bg-dark-blue/60 placeholder:text-muted flex h-12 w-full items-center justify-center rounded-lg border p-2.5 text-sm text-white"
-										for={fieldId(field)}
-									>
-										{#if field.value}
+									{#if field.value}
+										<div
+											class="border-rule-strong bg-dark-blue/60 mt-2 flex h-12 w-full items-center justify-center rounded-lg border p-2.5 text-sm text-white"
+										>
 											<img
 												id="svelte_breffffffffff"
 												class="h-full w-full rounded-lg object-contain"
 												alt={field.name}
 												src={stringValue(field.value)}
 											/>
-										{:else}
-											<svg
-												class="fill-dark-light-blue h-6 w-6"
-												viewBox="0 0 24 24"
-												xmlns="http://www.w3.org/2000/svg"
-												><path
-													d="M12 8.25a.75.75 0 0 1 .75.75v2.25H15a.75.75 0 0 1 0 1.5h-2.25V15a.75.75 0 0 1-1.5 0v-2.25H9a.75.75 0 0 1 0-1.5h2.25V9a.75.75 0 0 1 .75-.75Z"
-												></path><path
-													d="M3 3a2 2 0 0 1 2-2h9.982a2 2 0 0 1 1.414.586l4.018 4.018A2 2 0 0 1 21 7.018V21a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3Zm2-.5a.5.5 0 0 0-.5.5v18a.5.5 0 0 0 .5.5h14a.5.5 0 0 0 .5-.5V7.018a.5.5 0 0 0-.146-.354l-4.018-4.018a.5.5 0 0 0-.354-.146H5Z"
-												></path></svg
-											>
-										{/if}
-									</label>
+										</div>
+									{/if}
 								{:else if field.type === 'document'}
 									{#if field.multiple}
 										<div
@@ -320,86 +310,78 @@
 											{/each}
 										</div>
 									{/if}
-									<input
+									<FileInput
 										id={fieldId(field)}
 										name={fieldId(field)}
-										class="hidden"
 										accept="image/png, image/jpeg, application/pdf, application/octet-stream"
 										multiple={field.multiple ?? false}
-										onchange={field.onChange ??
-											((e: Event) => {
-												const selectedFiles = filesFromEvent(e);
-												if (selectedFiles.length) {
-													if (field.multiple) {
-														const temp_arr: DocumentPreview[] = selectedFiles.map((file) => {
-															return { name: file.name, type: file.type, value: '' };
-														});
-														for (let i = 0; i < temp_arr.length; i++) {
-															const preview = temp_arr[i];
-															const file = selectedFiles[i];
-															if (preview && file && preview.type.split('/')[0] === 'image') {
+										onchange={(_files, event) => {
+											void (
+												field.onChange ??
+												((e: Event) => {
+													const selectedFiles = filesFromEvent(e);
+													if (selectedFiles.length) {
+														if (field.multiple) {
+															const temp_arr: DocumentPreview[] = selectedFiles.map((file) => {
+																return { name: file.name, type: file.type, value: '' };
+															});
+															for (let i = 0; i < temp_arr.length; i++) {
+																const preview = temp_arr[i];
+																const file = selectedFiles[i];
+																if (preview && file && preview.type.split('/')[0] === 'image') {
+																	const reader = new FileReader();
+																	reader.onload = (fileEvent) => {
+																		const result = fileEvent.target?.result;
+																		if (typeof result === 'string') {
+																			preview.value = result;
+																		}
+																	};
+																	reader.readAsDataURL(file);
+																}
+															}
+															field.value = [...documentPreviews(field.value), ...temp_arr];
+														} else {
+															const file = selectedFiles[0];
+															if (!file) {
+																return;
+															}
+															field.data = file.type.split('/')[0];
+															if (field.data === 'image') {
 																const reader = new FileReader();
 																reader.onload = (fileEvent) => {
 																	const result = fileEvent.target?.result;
 																	if (typeof result === 'string') {
-																		preview.value = result;
+																		field.value = result;
 																	}
 																};
 																reader.readAsDataURL(file);
+															} else {
+																field.value = file;
 															}
 														}
-														field.value = [...documentPreviews(field.value), ...temp_arr];
-													} else {
-														const file = selectedFiles[0];
-														if (!file) {
-															return;
-														}
-														field.data = file.type.split('/')[0];
-														if (field.data === 'image') {
-															const reader = new FileReader();
-															reader.onload = (fileEvent) => {
-																const result = fileEvent.target?.result;
-																if (typeof result === 'string') {
-																	field.value = result;
-																}
-															};
-															reader.readAsDataURL(file);
-														} else {
-															field.value = file;
-														}
 													}
-												}
-											})}
-										type="file"
+												})
+											)(event);
+										}}
 									/>
-									<label
-										class="focus:border-light-blue/70 border-rule-strong bg-dark-blue/60 placeholder:text-muted flex h-12 w-full items-center justify-center rounded-lg border p-2.5 text-sm text-white"
-										for={fieldId(field)}
-									>
-										{#if field.value && field.data === 'image' && !field.multiple}
-											<img
-												id="svelte_breffffffffff"
-												class="h-full w-full rounded-lg object-contain"
-												alt={field.name}
-												src={stringValue(field.value)}
-											/>
-										{:else if field.value && field.data === 'application' && !field.multiple}
-											<p>
-												{fileName(field.value)}
-											</p>
-										{:else}
-											<svg
-												class="fill-dark-light-blue h-6 w-6"
-												viewBox="0 0 24 24"
-												xmlns="http://www.w3.org/2000/svg"
-												><path
-													d="M12 8.25a.75.75 0 0 1 .75.75v2.25H15a.75.75 0 0 1 0 1.5h-2.25V15a.75.75 0 0 1-1.5 0v-2.25H9a.75.75 0 0 1 0-1.5h2.25V9a.75.75 0 0 1 .75-.75Z"
-												></path><path
-													d="M3 3a2 2 0 0 1 2-2h9.982a2 2 0 0 1 1.414.586l4.018 4.018A2 2 0 0 1 21 7.018V21a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3Zm2-.5a.5.5 0 0 0-.5.5v18a.5.5 0 0 0 .5.5h14a.5.5 0 0 0 .5-.5V7.018a.5.5 0 0 0-.146-.354l-4.018-4.018a.5.5 0 0 0-.354-.146H5Z"
-												></path></svg
-											>
-										{/if}
-									</label>
+									{#if field.value && !field.multiple && (field.data === 'image' || field.data === 'application')}
+										<div
+											class="border-rule-strong bg-dark-blue/60 mt-2 flex h-12 w-full items-center justify-center rounded-lg border p-2.5 text-sm text-white"
+										>
+											{#if field.data === 'image'}
+												<img
+													id="svelte_breffffffffff"
+													class="h-full w-full rounded-lg object-contain"
+													alt={field.name}
+													src={stringValue(field.value)}
+												/>
+											{:else}
+												<p>
+													{fileName(field.value)}
+												</p>
+											{/if}
+										</div>
+									{/if}
 								{:else if field.type === 'duplicate'}
 									<!--Duplicate is a + btn to replicate the last collumn -->
 									<Button

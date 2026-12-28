@@ -1,5 +1,6 @@
 import {
 	ATTACHMENT_ACCEPT,
+	ATTACHMENT_MAX_BYTES,
 	attachFile,
 	attachmentsOf,
 	detachFile,
@@ -83,7 +84,9 @@ export const load: PageServerLoad = async ({ depends, locals, params }) => {
 		history,
 		attachments: attachments.get(id) ?? [],
 		canAttach,
-		attachmentAccept: ATTACHMENT_ACCEPT
+		attachmentAccept: ATTACHMENT_ACCEPT,
+		// #134 — même limite que le contrôle de l'action, affichée avant l'envoi.
+		attachmentMaxBytes: ATTACHMENT_MAX_BYTES
 	};
 };
 

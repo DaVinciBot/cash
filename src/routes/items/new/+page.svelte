@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Checkbox, FilterChip } from '@davincibot/components';
+	import { Button, Checkbox, FileInput, FilterChip } from '@davincibot/components';
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import { CAMPUS_BADGES, type Campus } from '@davincibot/lib';
@@ -359,17 +359,17 @@
 
 						<!-- #63 — BOM, projet KiCad, devis : un fichier par composant. Le champ
 						     reste présent même vide, pour que chaque fichier retrouve sa ligne. -->
-						<label class="mt-3 block">
-							<span class="text-dark-light-blue mb-1 block text-xs">
+						<div class="mt-3">
+							<label class="text-dark-light-blue mb-1 block text-xs" for="attachment-{line.id}">
 								Pièce jointe (facultative : BOM, fichier KiCad, PDF, 20 Mo maximum)
-							</span>
-							<input
+							</label>
+							<FileInput
+								id="attachment-{line.id}"
 								name="attachment"
-								class="text-dark-light-blue file:border-rule-strong file:bg-dark-blue/60 file:text-light-blue text-xs file:mr-3 file:rounded-lg file:border file:px-3 file:py-1.5"
 								accept={data.attachmentAccept}
-								type="file"
+								maxSize={data.attachmentMaxBytes}
 							/>
-						</label>
+						</div>
 
 						<div class="mt-3 flex items-center justify-between">
 							<span class="text-dark-light-blue text-sm">

@@ -1,6 +1,7 @@
 import { itemFieldsError, knownTags } from '#lib/itemFields.js';
 import {
 	ATTACHMENT_ACCEPT,
+	ATTACHMENT_MAX_BYTES,
 	attachFile,
 	attachmentProblem,
 	isChosenFile
@@ -159,7 +160,9 @@ export const load: PageServerLoad = async ({ depends, locals }) => {
 		treasurer,
 		// #98 — les codes en cours, pour avertir dès qu'un lien vise leur site.
 		promoCodes: await promoCodes(locals.supabase),
-		attachmentAccept: ATTACHMENT_ACCEPT
+		attachmentAccept: ATTACHMENT_ACCEPT,
+		// #134 — même limite que le contrôle de l'action, affichée avant l'envoi.
+		attachmentMaxBytes: ATTACHMENT_MAX_BYTES
 	};
 };
 

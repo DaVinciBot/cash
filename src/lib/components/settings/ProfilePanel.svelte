@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button } from '@davincibot/components';
+	import { Button, FileInput, matchesAccept } from '@davincibot/components';
 	import { updateUsername, uploadAvatar } from '#lib/settings/index.js';
 	import { userdata, type UserData } from '@davincibot/lib';
 	import { onDestroy } from 'svelte';
@@ -15,10 +15,16 @@
 	});
 	onDestroy(unsubscribe);
 
-	async function handleAvatarChange(e: Event) {
-		const input = e.target as HTMLInputElement;
-		const file = input.files?.[0];
-		if (!file || !user) {
+	// #134 — limite du bucket `avatars` (Supabased, harden_storage_buckets) : un
+	// fichier plus lourd est signalé par FileInput et n'est pas envoyé.
+	const AVATAR_MAX_BYTES = 5 * 1024 * 1024;
+	const AVATAR_ACCEPT = 'image/png, image/jpeg';
+	let avatarFiles = $state<FileList | null>(null);
+	let avatarInput = $state<HTMLInputElement | null>(null);
+
+	async function handleAvatarChange(selected: File[]) {
+		const file = selected[0];
+		if (!file || !user || file.size > AVATAR_MAX_BYTES || !matchesAccept(file, AVATAR_ACCEPT)) {
 			return;
 		}
 		uploadingAvatar = true;
@@ -28,7 +34,7 @@
 			alert(error instanceof Error ? error.message : 'Une erreur est survenue');
 		}
 		uploadingAvatar = false;
-		input.value = '';
+		avatarFiles = null;
 	}
 
 	async function handleUsernameSubmit(e: SubmitEvent) {
@@ -54,27 +60,33 @@
 <div class="grid gap-4">
 	<section class="border-rule bg-blue-gray/15 rounded-2xl border p-4 sm:p-5">
 		<div class="flex flex-col items-center gap-4 sm:flex-row">
-			<label
-				class="group border-rule-strong relative block size-24 shrink-0 cursor-pointer overflow-hidden rounded-full border"
-				aria-label="Modifier la photo de profil"
-			>
-				<img class="size-full rounded-full object-cover" alt="avatar" src={user?.avatar} />
-				<span
-					class="absolute inset-0 flex items-center justify-center rounded-full bg-[rgba(4,8,32,0.7)] text-sm font-semibold opacity-0 transition-opacity group-hover:opacity-100 {uploadingAvatar
-						? 'opacity-100'
-						: ''}"
-				>
-					{uploadingAvatar ? '…' : 'Modifier'}
-				</span>
-				<input
-					id="avatar-file"
-					class="hidden"
-					accept="image/png, image/jpeg"
+			<div class="flex shrink-0 flex-col items-center gap-2">
+				<button
+					class="group border-rule-strong relative block size-24 cursor-pointer overflow-hidden rounded-full border"
+					aria-label="Modifier la photo de profil"
 					disabled={uploadingAvatar}
+					onclick={() => avatarInput?.click()}
+					type="button"
+				>
+					<img class="size-full rounded-full object-cover" alt="avatar" src={user?.avatar} />
+					<span
+						class="absolute inset-0 flex items-center justify-center rounded-full bg-[rgba(4,8,32,0.7)] text-sm font-semibold opacity-0 transition-opacity group-hover:opacity-100 {uploadingAvatar
+							? 'opacity-100'
+							: ''}"
+					>
+						{uploadingAvatar ? '…' : 'Modifier'}
+					</span>
+				</button>
+				<FileInput
+					id="avatar-file"
+					accept={AVATAR_ACCEPT}
+					disabled={uploadingAvatar}
+					maxSize={AVATAR_MAX_BYTES}
 					onchange={handleAvatarChange}
-					type="file"
+					bind:files={avatarFiles}
+					bind:ref={avatarInput}
 				/>
-			</label>
+			</div>
 			<div
 				class="flex w-full min-w-0 flex-1 flex-col items-center gap-1 text-center sm:items-start sm:text-left"
 			>
