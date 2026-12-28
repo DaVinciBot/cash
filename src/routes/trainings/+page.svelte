@@ -15,7 +15,8 @@
 		type CapacityMode,
 		type SlotFieldsConfig,
 		defaultAnnouncementWeek,
-		matchProfiles
+		matchProfiles,
+		seatErrors
 	} from '#lib/helpers/trainingForms.js';
 	import {
 		effectivePriorityExclusive,
@@ -110,7 +111,7 @@ DVBisous ! :robot:`;
 	const slotDbInfo = {
 		schema: 'formation',
 		table: 'training_slot_expanded_view',
-		key: 'id,training_id,name,description,prerequisites,category,start,duration_hours,on_site_seats,remote_seats,location,video_conference_link,excusable,status,trainer_id,trainer_username,trainer_avatar_url',
+		key: 'id,training_id,name,description,prerequisites,category,start,duration_hours,on_site_seats,remote_seats,shared_seats,location,video_conference_link,excusable,status,trainer_id,trainer_username,trainer_avatar_url',
 		ordering: 'start:desc'
 	};
 	let trainingIndex = new Map<number, TrainingListItem>();
@@ -448,21 +449,13 @@ DVBisous ! :robot:`;
 			chosenPriorityGroups
 		);
 		const startIso = startInput ? parseParisDatetimeLocal(startInput) : '';
-		// formation#47 — en places communes, une seule capacité, et les deux modalités
-		// sont proposées : la base décompte chaque inscription du total commun.
+		// formation#47 — deux modes exclusifs : des places communes, ou des places par
+		// modalité, où un champ vide dit que la modalité n'est pas proposée.
 		const sharedMode = getFormString(formData, 'capacity_mode') === 'shared';
 		const sharedSeatsRaw = getFormString(formData, 'shared_seats');
 		const sharedSeats = sharedMode && sharedSeatsRaw !== '' ? Number(sharedSeatsRaw) : null;
-		const onSiteSeats = sharedMode
-			? sharedSeats
-			: onSiteSeatsRaw === ''
-				? null
-				: Number(onSiteSeatsRaw);
-		const remoteSeats = sharedMode
-			? sharedSeats
-			: remoteSeatsRaw === ''
-				? null
-				: Number(remoteSeatsRaw);
+		const onSiteSeats = sharedMode || onSiteSeatsRaw === '' ? null : Number(onSiteSeatsRaw);
+		const remoteSeats = sharedMode || remoteSeatsRaw === '' ? null : Number(remoteSeatsRaw);
 		const trainerId = selectedTrainerId ?? '';
 		const customName = getFormString(formData, 'custom_name').trim() || null;
 		const customDescription = getFormString(formData, 'custom_description').trim() || null;
@@ -489,9 +482,16 @@ DVBisous ! :robot:`;
 		if (!statusOptions.some((option) => option.value === statusStr)) {
 			slotErrors.status = 'Le statut est obligatoire.';
 		}
-		if (sharedMode && (sharedSeats === null || !Number.isInteger(sharedSeats) || sharedSeats < 0)) {
-			slotErrors.shared_seats = 'Indiquez le nombre de places communes.';
-		}
+		Object.assign(
+			slotErrors,
+			seatErrors({
+				mode: sharedMode ? 'shared' : 'separate',
+				status,
+				onSiteSeats,
+				remoteSeats,
+				sharedSeats
+			})
+		);
 		if (applyFieldErrors(slotFields, slotErrors)) {
 			return;
 		}

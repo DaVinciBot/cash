@@ -11,7 +11,8 @@ import {
 	capacityModeOf,
 	defaultAnnouncementWeek,
 	matchProfiles,
-	searchKey
+	searchKey,
+	seatErrors
 } from '../../src/lib/helpers/trainingForms';
 
 describe('training form helpers', () => {
@@ -187,6 +188,43 @@ describe('type de capacité (formation#47)', () => {
 		expect(ids(fields)).not.toContain('on_site_seats');
 		expect(ids(fields)).not.toContain('remote_seats');
 	});
+
+	it.each(['shared', 'separate'] as const)('laisse saisir zéro place (%s)', (capacityMode) => {
+		const fields = buildSlotFields({ ...base, slot: null, capacityMode });
+		const seats = fields.filter((field) => field.id.endsWith('_seats'));
+		expect(seats).not.toHaveLength(0);
+		expect(seats.every((field) => 'min' in field && field.min === 0)).toBe(true);
+	});
+
+	it('garde le zéro distinct du vide à la réouverture', () => {
+		const slot = { on_site_seats: 0, remote_seats: null } as unknown as Parameters<
+			typeof buildSlotFields
+		>[0]['slot'];
+		const fields = buildSlotFields({ ...base, slot });
+		expect(fields.find((field) => field.id === 'on_site_seats')?.value).toBe(0);
+		expect(fields.find((field) => field.id === 'remote_seats')?.value).toBe('');
+	});
+
+	it.each([
+		// mode, statut, sur site, à distance, communes, champ en erreur
+		['separate', 'pending', 0, 5, null, null],
+		['separate', 'pending', null, 5, null, null],
+		['separate', 'pending', 0, 0, null, 'on_site_seats'],
+		['separate', 'pending', null, null, null, 'on_site_seats'],
+		['separate', 'draft', null, 0, null, null],
+		['separate', 'draft', -1, null, null, 'on_site_seats'],
+		['separate', 'draft', null, 1.5, null, 'remote_seats'],
+		['shared', 'pending', null, null, 5, null],
+		['shared', 'pending', null, null, 0, 'shared_seats'],
+		['shared', 'draft', null, null, 0, null],
+		['shared', 'draft', null, null, null, 'shared_seats']
+	] as const)(
+		'%s / %s : sur site %s, à distance %s, communes %s → erreur %s',
+		(mode, status, onSiteSeats, remoteSeats, sharedSeats, field) => {
+			const errors = seatErrors({ mode, status, onSiteSeats, remoteSeats, sharedSeats });
+			expect(Object.keys(errors)).toEqual(field === null ? [] : [field]);
+		}
+	);
 
 	it('reconnaît une session en places communes', () => {
 		expect(capacityModeOf({ shared_seats: 5 })).toBe('shared');

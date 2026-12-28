@@ -49,6 +49,35 @@ describe('training table helpers', () => {
 		expect(rows.at(0)?.at(2)).toEqual({ value: 'Aucune description' });
 	});
 
+	it('garde les places communes, pour rouvrir la session dans le bon mode', () => {
+		const slot = {
+			id: 4,
+			training_id: 1,
+			name: 'Svelte',
+			description: null,
+			prerequisites: null,
+			category: 'software',
+			start: '2025-01-10T10:00:00.000Z',
+			duration_hours: 2,
+			on_site_seats: null,
+			remote_seats: null,
+			shared_seats: 8,
+			location: null,
+			video_conference_link: null,
+			excusable: true,
+			status: 'pending',
+			trainer_id: 't-1',
+			trainer_username: null,
+			trainer_avatar_url: null
+		};
+		const { index } = createSlotTableItems([slot], badgeCell);
+		expect(index.get(4)).toMatchObject({
+			on_site_seats: null,
+			remote_seats: null,
+			shared_seats: 8
+		});
+	});
+
 	it('createSlotTableItems maps flattened slot/trainer data', () => {
 		const { index, rows } = createSlotTableItems(
 			[
