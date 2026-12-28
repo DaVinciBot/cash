@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button } from '@davincibot/components';
+	import { Button, PageContainer } from '@davincibot/components';
 	import { resolve } from '$app/paths';
 	import { DOCUMENT_KIND_LABELS } from '#lib/types/domain.js';
 	import type { PageData } from './$types';
@@ -12,7 +12,7 @@
 
 <svelte:head><title>Documents — DaVinciBot</title></svelte:head>
 
-<section class="mx-auto max-w-5xl">
+<PageContainer width="wide">
 	<a class="text-dark-light-blue hover:text-light-blue text-sm" href={resolve('/treasury')}
 		>← Trésorerie</a
 	>
@@ -74,4 +74,4 @@
 			{/each}
 		</ul>
 	{/if}
-</section>
+</PageContainer>

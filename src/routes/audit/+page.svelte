@@ -1,6 +1,7 @@
 <script lang="ts">
 	import {
 		FilterChip,
+		PageContainer,
 		Table,
 		type ParseItems,
 		type TableCell,
@@ -143,7 +144,7 @@
 
 <svelte:head><title>Audit — DaVinciBot</title></svelte:head>
 
-<section class="mx-auto max-w-6xl">
+<PageContainer width="wide">
 	<header class="mb-6">
 		<h1 class="text-2xl font-bold text-white">Audit</h1>
 		<p class="text-dark-light-blue mt-1 text-sm">
@@ -194,7 +195,7 @@
 			/>
 		{/if}
 	{/key}
-</section>
+</PageContainer>
 
 {#snippet dateCell(cell: TableCell)}
 	<time class="whitespace-nowrap" datetime={activity(cell).occurredAt}

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button } from '@davincibot/components';
+	import { Button, PageContainer } from '@davincibot/components';
 	import { resolve } from '$app/paths';
 	import { euroFormat } from '#lib/components/charts/chartjs.js';
 	import GroupedBarsChart from '#lib/components/charts/GroupedBarsChart.svelte';
@@ -34,7 +34,7 @@
 
 <svelte:head><title>Rapports — DaVinciBot</title></svelte:head>
 
-<section class="mx-auto max-w-5xl">
+<PageContainer width="wide">
 	<a class="text-dark-light-blue hover:text-light-blue text-sm" href={resolve('/treasury')}
 		>← Trésorerie</a
 	>
@@ -270,4 +270,4 @@
 			</div>
 		</div>
 	{/if}
-</section>
+</PageContainer>

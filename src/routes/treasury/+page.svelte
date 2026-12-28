@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import { Button } from '@davincibot/components';
+	import { Button, PageContainer } from '@davincibot/components';
 	import { ACCOUNT_KIND_LABELS, TREASURY_ACCOUNT_KINDS } from '#lib/types/domain.js';
 	import type { ActionData, PageData } from './$types';
 
@@ -34,7 +34,7 @@
 
 <svelte:head><title>Trésorerie — DaVinciBot</title></svelte:head>
 
-<section class="mx-auto max-w-5xl">
+<PageContainer width="wide">
 	<header class="mb-6 flex flex-wrap items-end justify-between gap-4">
 		<div>
 			<h1 class="text-2xl font-bold text-white">Trésorerie</h1>
@@ -425,4 +425,4 @@
 			{/each}
 		</div>
 	</div>
-</section>
+</PageContainer>

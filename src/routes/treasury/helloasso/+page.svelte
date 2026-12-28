@@ -2,7 +2,7 @@
 	// Campagnes HelloAsso de l'année (helloasso-webhooks#1) : la cagnotte de
 	// cotisation et le formulaire du WEI changent chaque année, ils se règlent ici
 	// plutôt que dans l'environnement du service.
-	import { Button, Checkbox } from '@davincibot/components';
+	import { Button, Checkbox, PageContainer } from '@davincibot/components';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import type { ActionData, PageData } from './$types';
@@ -24,7 +24,7 @@
 
 <svelte:head><title>Campagnes HelloAsso — DaVinciBot</title></svelte:head>
 
-<section class="mx-auto max-w-3xl">
+<PageContainer width="narrow">
 	<a class="text-dark-light-blue hover:text-light-blue text-sm" href={resolve('/treasury')}
 		>← Trésorerie</a
 	>
@@ -115,4 +115,4 @@
 			</form>
 		{/each}
 	</div>
-</section>
+</PageContainer>

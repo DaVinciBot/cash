@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Checkbox } from '@davincibot/components';
+	import { Button, Checkbox, PageContainer } from '@davincibot/components';
 	// Identité de l'émetteur — un écran, un seul objet.
 	//
 	// Elle était auparavant un panneau dépliant sur l'écran des documents, à côté
@@ -31,7 +31,7 @@
 
 <svelte:head><title>Identité de l'émetteur — DaVinciBot</title></svelte:head>
 
-<section class="mx-auto max-w-3xl">
+<PageContainer width="narrow">
 	<a
 		class="text-dark-light-blue hover:text-light-blue text-sm"
 		href={resolve('/treasury/documents')}>← Documents</a
@@ -291,4 +291,4 @@
 			{/if}
 		</fieldset>
 	</form>
-</section>
+</PageContainer>

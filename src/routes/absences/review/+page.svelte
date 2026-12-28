@@ -1,6 +1,7 @@
 <script lang="ts">
 	import {
 		Button,
+		PageContainer,
 		Table,
 		type ParseItems,
 		type TableCell,
@@ -208,7 +209,7 @@
 
 <svelte:head><title>Excuses à traiter — DaVinciBot</title></svelte:head>
 
-<section class="mx-auto max-w-6xl">
+<PageContainer width="wide">
 	<header class="mb-6">
 		<h1 class="text-2xl font-bold text-white">Excuses à traiter</h1>
 		<p class="text-dark-light-blue mt-1 text-sm">
@@ -280,4 +281,4 @@
 			searchable="requester_email"
 		/>
 	</div>
-</section>
+</PageContainer>

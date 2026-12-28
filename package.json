@@ -49,7 +49,7 @@
 		"vitest": "^5.0.3"
 	},
 	"dependencies": {
-		"@davincibot/components": "^8.3.0",
+		"@davincibot/components": "^8.4.0",
 		"@davincibot/database-types": "^4.11.0",
 		"@davincibot/lib": "^7.1.0",
 		"@lucide/svelte": "^1.52.0",

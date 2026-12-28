@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button } from '@davincibot/components';
+	import { Button, PageContainer } from '@davincibot/components';
 	import { resolve } from '$app/paths';
 	import StateBadge from '#lib/components/cash/StateBadge.svelte';
 	import CrudForm from '#lib/components/modals/CrudForm.svelte';
@@ -667,7 +667,7 @@ DVBisous ! :robot:`;
 
 <svelte:head><title>Formations — DaVinciBot</title></svelte:head>
 
-<section class="mx-auto max-w-6xl">
+<PageContainer width="wide">
 	<AdminHeader
 		calendarHref="/formation"
 		draftCount={draftSlots.length}
@@ -740,7 +740,7 @@ DVBisous ! :robot:`;
 			{trainingTableTopic}
 		/>
 	{/if}
-</section>
+</PageContainer>
 
 {#if showSlotModal}
 	<CrudForm

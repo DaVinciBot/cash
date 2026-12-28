@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Checkbox } from '@davincibot/components';
+	import { Button, Checkbox, PageContainer } from '@davincibot/components';
 	import { enhance } from '$app/forms';
 	import type { ActionData, PageData } from './$types';
 
@@ -25,7 +25,73 @@
 
 <svelte:head><title>Budgets — DaVinciBot</title></svelte:head>
 
-<section class="mx-auto max-w-5xl">
+{#snippet budgetForm(parentId: number | null, node: (typeof data.tree)[number] | null)}
+	<form
+		class="border-rule-strong bg-dark-blue/60 mb-2 flex flex-wrap items-end gap-3 rounded-lg border p-3"
+		action={node ? '?/update' : '?/create'}
+		method="POST"
+		use:enhance={() =>
+			({ update }) => {
+				editing = null;
+				creatingUnder = undefined;
+				return update();
+			}}
+	>
+		{#if node}
+			<input name="id" type="hidden" value={node.id} />
+		{:else}
+			<input name="school_year_id" type="hidden" value={data.schoolYearId} />
+			<input name="parent_id" type="hidden" value={parentId ?? ''} />
+		{/if}
+		<label class="text-dark-light-blue text-xs">
+			Nom
+			<input
+				name="name"
+				class="border-rule-strong bg-dark-blue/60 text-light-blue placeholder:text-muted focus:border-light-blue/70 focus-visible:ring-light-blue/60 mt-1 block rounded-xl border p-2.5 text-sm focus:outline-none focus-visible:ring-2 disabled:opacity-50"
+				required
+				value={node?.name ?? ''}
+			/>
+		</label>
+		{#if node}
+			<label class="text-dark-light-blue text-xs">
+				Parent
+				<select
+					name="parent_id"
+					class="border-rule-strong bg-dark-blue/60 text-light-blue placeholder:text-muted focus:border-light-blue/70 focus-visible:ring-light-blue/60 mt-1 block rounded-xl border p-2.5 text-sm focus:outline-none focus-visible:ring-2 disabled:opacity-50"
+					value={node.parentId ?? ''}
+				>
+					<option value="">— racine —</option>
+					{#each parentOptions.filter((p) => p.id !== node.id) as option (option.id)}
+						<option value={option.id}>{'— '.repeat(option.depth)}{option.name}</option>
+					{/each}
+				</select>
+			</label>
+		{/if}
+		<label class="text-dark-light-blue text-xs">
+			Montant TTC <span class="text-dark-light-blue/70">(feuille uniquement)</span>
+			<input
+				name="amount_ttc"
+				class="border-rule-strong bg-dark-blue/60 mt-1 block w-32 rounded-xl border p-2.5 text-sm"
+				inputmode="decimal"
+				placeholder="—"
+				value={node?.amountTtc === null || node === null
+					? ''
+					: node.amountTtc.toFixed(2).replace('.', ',')}
+			/>
+		</label>
+		<Button size="sm" type="submit" variant="primary">Enregistrer</Button>
+		<Button
+			onclick={() => {
+				editing = null;
+				creatingUnder = undefined;
+			}}
+			size="sm"
+			variant="secondary">Annuler</Button
+		>
+	</form>
+{/snippet}
+
+<PageContainer width="wide">
 	<header class="mb-6">
 		<h1 class="text-2xl font-bold text-white">Budgets</h1>
 		<p class="text-dark-light-blue mt-1 text-sm">
@@ -88,72 +154,6 @@
 			variant="secondary">Ajouter une racine</Button
 		>
 	</div>
-
-	{#snippet budgetForm(parentId: number | null, node: (typeof data.tree)[number] | null)}
-		<form
-			class="border-rule-strong bg-dark-blue/60 mb-2 flex flex-wrap items-end gap-3 rounded-lg border p-3"
-			action={node ? '?/update' : '?/create'}
-			method="POST"
-			use:enhance={() =>
-				({ update }) => {
-					editing = null;
-					creatingUnder = undefined;
-					return update();
-				}}
-		>
-			{#if node}
-				<input name="id" type="hidden" value={node.id} />
-			{:else}
-				<input name="school_year_id" type="hidden" value={data.schoolYearId} />
-				<input name="parent_id" type="hidden" value={parentId ?? ''} />
-			{/if}
-			<label class="text-dark-light-blue text-xs">
-				Nom
-				<input
-					name="name"
-					class="border-rule-strong bg-dark-blue/60 text-light-blue placeholder:text-muted focus:border-light-blue/70 focus-visible:ring-light-blue/60 mt-1 block rounded-xl border p-2.5 text-sm focus:outline-none focus-visible:ring-2 disabled:opacity-50"
-					required
-					value={node?.name ?? ''}
-				/>
-			</label>
-			{#if node}
-				<label class="text-dark-light-blue text-xs">
-					Parent
-					<select
-						name="parent_id"
-						class="border-rule-strong bg-dark-blue/60 text-light-blue placeholder:text-muted focus:border-light-blue/70 focus-visible:ring-light-blue/60 mt-1 block rounded-xl border p-2.5 text-sm focus:outline-none focus-visible:ring-2 disabled:opacity-50"
-						value={node.parentId ?? ''}
-					>
-						<option value="">— racine —</option>
-						{#each parentOptions.filter((p) => p.id !== node.id) as option (option.id)}
-							<option value={option.id}>{'— '.repeat(option.depth)}{option.name}</option>
-						{/each}
-					</select>
-				</label>
-			{/if}
-			<label class="text-dark-light-blue text-xs">
-				Montant TTC <span class="text-dark-light-blue/70">(feuille uniquement)</span>
-				<input
-					name="amount_ttc"
-					class="border-rule-strong bg-dark-blue/60 mt-1 block w-32 rounded-xl border p-2.5 text-sm"
-					inputmode="decimal"
-					placeholder="—"
-					value={node?.amountTtc === null || node === null
-						? ''
-						: node.amountTtc.toFixed(2).replace('.', ',')}
-				/>
-			</label>
-			<Button size="sm" type="submit" variant="primary">Enregistrer</Button>
-			<Button
-				onclick={() => {
-					editing = null;
-					creatingUnder = undefined;
-				}}
-				size="sm"
-				variant="secondary">Annuler</Button
-			>
-		</form>
-	{/snippet}
 
 	{#if creatingUnder === null}
 		{@render budgetForm(null, null)}
@@ -273,4 +273,4 @@
 			{/each}
 		</ul>
 	{/if}
-</section>
+</PageContainer>

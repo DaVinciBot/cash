@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Checkbox, FilterChip } from '@davincibot/components';
+	import { Button, Checkbox, FilterChip, PageContainer } from '@davincibot/components';
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import { CAMPUS_BADGES, type Campus } from '@davincibot/lib';
@@ -120,7 +120,7 @@
 
 <svelte:head><title>Faire une commande — DaVinciBot</title></svelte:head>
 
-<section class="mx-auto max-w-5xl">
+<PageContainer width="narrow">
 	<header class="mb-6">
 		<h1 class="text-2xl font-bold text-white">Faire une commande</h1>
 		<p class="text-dark-light-blue mt-1 text-sm">
@@ -419,4 +419,4 @@
 			</div>
 		</form>
 	{/if}
-</section>
+</PageContainer>

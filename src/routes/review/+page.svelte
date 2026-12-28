@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Checkbox, FilterChip } from '@davincibot/components';
+	import { Button, Checkbox, FilterChip, PageContainer } from '@davincibot/components';
 	import { enhance } from '$app/forms';
 	import CampusBadge from '#lib/components/cash/CampusBadge.svelte';
 	import { REFUSAL_REASON_MIN_LENGTH, refusalReasonError } from '#lib/types/domain.js';
@@ -108,7 +108,7 @@
 
 <svelte:head><title>Items à valider — DaVinciBot</title></svelte:head>
 
-<section class="mx-auto max-w-6xl">
+<PageContainer width="wide">
 	<header class="mb-6">
 		<h1 class="text-2xl font-bold text-white">Items à valider</h1>
 		<p class="text-dark-light-blue mt-1 text-sm">
@@ -381,4 +381,4 @@
 			</ul>
 		{/if}
 	{/if}
-</section>
+</PageContainer>
