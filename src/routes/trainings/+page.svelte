@@ -523,9 +523,6 @@ DVBisous ! :robot:`;
 			onAddSlot={() => {
 				openSlotModal();
 			}}
-			onEditSlot={(slot: TrainingSlotListItem) => {
-				openSlotModal(slot);
-			}}
 			{onSlotRowClick}
 			{parseSlotItems}
 			{slotDbInfo}
