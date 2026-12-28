@@ -1,5 +1,5 @@
 import type { Database } from '@davincibot/database-types';
-import type { EffectivePermission, GlobalPermission, UserProfile } from '@davincibot/lib';
+import type { ADMIN_MENU, EffectivePermission, UserProfile } from '@davincibot/lib';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import type { Cookies } from '@sveltejs/kit';
 
@@ -29,12 +29,8 @@ declare global {
 			userProfile: UserProfile | null;
 			permissions: EffectivePermission[];
 			supabase?: SupabaseClient<Database>;
-			menu: {
-				title: string;
-				uri: string;
-				icon: string;
-				requiredPermissions: GlobalPermission[];
-			}[];
+			// Groupes compris : `uri` vaut null pour un groupe, qui porte ses entrées dans `sub`.
+			menu: typeof ADMIN_MENU;
 		}
 		// interface PageState {}
 		// interface Platform {}
