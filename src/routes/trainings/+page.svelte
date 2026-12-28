@@ -15,12 +15,11 @@
 	} from '#lib/helpers/trainingForms.js';
 	import type { SessionPriority, sessionPayload } from '#lib/helpers/sessionForm.js';
 	import {
-		effectivePriorityExclusive,
 		priorityGroupOptions,
-		saveSlotPriorityGroups,
 		slotPriorityExclusive,
 		slotPriorityGroups
 	} from '#lib/helpers/priorityGroups.js';
+	import { saveSession } from '#lib/helpers/saveSession.js';
 	import { categoryOptions, statusOptions } from '#lib/helpers/trainingOptions.js';
 	import {
 		createSlotTableItems,
@@ -33,12 +32,10 @@
 	import type { CrudField } from '#lib/types/crud.js';
 	import {
 		createTraining,
-		createTrainingSlot,
 		getTrainingList,
 		getTrainingSlots,
 		triggerTableRefresh,
 		updateTraining,
-		updateTrainingSlot,
 		type TrainingCategory,
 		type TrainingListItem,
 		type TrainingSlotListItem
@@ -261,31 +258,15 @@ DVBisous ! :robot:`;
 		payload: ReturnType<typeof sessionPayload>,
 		priority: SessionPriority | null
 	) {
-		const supabaseClient = getSupabaseBrowserClient();
-		// Typage local : `priority_exclusive` arrive avec DaVinciBot/Supabased#37.
-		// Groupes illisibles : la session garde son réglage.
-		const values = priority
-			? {
-					...payload,
-					priority_exclusive: effectivePriorityExclusive(priority.exclusive, priority.groups)
-				}
-			: payload;
-		let slotId = editingSlot?.slot_id ?? createdSlotId;
-		if (slotId === null) {
-			const created = (await createTrainingSlot(supabaseClient, values)) as { id: number };
-			slotId = created.id;
-			createdSlotId = slotId;
-		} else {
-			await updateTrainingSlot(supabaseClient, slotId, values);
-		}
-		if (priority) {
-			await saveSlotPriorityGroups(
-				supabaseClient,
-				slotId,
-				priority.groups,
-				new Set(priority.options.map((option) => option.value))
-			);
-		}
+		await saveSession(
+			getSupabaseBrowserClient(),
+			editingSlot?.slot_id ?? createdSlotId,
+			payload,
+			priority,
+			(slotId) => {
+				createdSlotId = slotId;
+			}
+		);
 		closeSlotModal();
 		await loadData();
 		triggerTableRefresh(slotTableTopic);
