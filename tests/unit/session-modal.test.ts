@@ -104,7 +104,7 @@ describe('modale de session', () => {
 		);
 	});
 
-	it('n’envoie rien tant qu’il manque une information, et y place le curseur', async () => {
+	it("n'envoie rien tant qu'il manque une information, et y place le curseur", async () => {
 		const { onSave } = await open();
 		press('Planifier la session');
 		await settle();
@@ -112,7 +112,7 @@ describe('modale de session', () => {
 		expect(document.activeElement?.id).toBe('session-training');
 	});
 
-	it('ne touche pas aux groupes qui n’ont pas pu être lus', async () => {
+	it("ne touche pas aux groupes qui n'ont pas pu être lus", async () => {
 		const { onSave } = await open({ loadPriority: () => Promise.reject(new Error('illisible')) });
 		await fill();
 		press('Enregistrer le brouillon');
@@ -120,7 +120,7 @@ describe('modale de session', () => {
 		expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ status: 'draft' }), null);
 	});
 
-	it('garde la saisie quand l’enregistrement échoue', async () => {
+	it("garde la saisie quand l'enregistrement échoue", async () => {
 		await open({ onSave: () => Promise.reject(new Error('réseau')) });
 		await fill();
 		press('Planifier la session');

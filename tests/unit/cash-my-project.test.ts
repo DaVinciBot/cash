@@ -194,7 +194,7 @@ describe('commandes du suivi projet', () => {
 		};
 	}
 
-	it('range chaque item sous son projet, quel qu’en soit le demandeur', () => {
+	it("range chaque item sous son projet, quel qu'en soit le demandeur", () => {
 		const overviews = mergeProjectOverviews([wei, robot], [], new Map(), []);
 		const rows = attachProjectItems(overviews, [wei, robot], [item(1, wei.id), item(2, robot.id)]);
 		expect(rows.find((r) => r.projectId === wei.id)?.items?.map((i) => i.id)).toEqual([1]);

@@ -35,7 +35,7 @@ describe("mentions légales de l'émetteur (#80)", () => {
 		expect(isValidSiret('7328293200007')).toBe(false);
 	});
 
-	it('vérifie la clé de l’IBAN', () => {
+	it("vérifie la clé de l'IBAN", () => {
 		expect(isValidIban('FR76 3000 6000 0112 3456 7890 189')).toBe(true);
 		expect(isValidIban('FR76 3000 6000 0112 3456 7890 188')).toBe(false);
 	});

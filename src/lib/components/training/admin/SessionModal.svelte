@@ -499,8 +499,8 @@
 								{priority.groups.length === 0
 									? "Aucun : les places vont dans l'ordre d'inscription."
 									: priority.exclusive
-										? 'Seuls ces groupes peuvent s’inscrire.'
-										: 'Ces groupes passent d’abord. Les places restantes s’ouvrent à tous 24 h avant.'}
+										? "Seuls ces groupes peuvent s'inscrire."
+										: "Ces groupes passent d'abord. Les places restantes s'ouvrent à tous 24 h avant."}
 							</p>
 							<div class="mt-3 flex flex-wrap gap-2">
 								{#each priority.options as option (option.value)}

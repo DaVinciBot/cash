@@ -33,8 +33,8 @@ beforeEach(() => {
 	});
 });
 
-describe('enregistrement d’une session', () => {
-	it('ne publie une nouvelle session réservée qu’une fois ses groupes écrits', async () => {
+describe("enregistrement d'une session", () => {
+	it("ne publie une nouvelle session réservée qu'une fois ses groupes écrits", async () => {
 		await saveSession(client, null, payload, reserved, vi.fn());
 		expect(calls).toEqual(['create:draft', 'groups', 'update:7:pending']);
 	});
@@ -50,7 +50,7 @@ describe('enregistrement d’une session', () => {
 		expect(calls).toEqual(['create:draft', 'groups', 'update:7:pending']);
 	});
 
-	it('écrit les groupes d’une session existante avant de la publier', async () => {
+	it("écrit les groupes d'une session existante avant de la publier", async () => {
 		await saveSession(client, 3, payload, reserved, vi.fn());
 		expect(calls).toEqual(['groups', 'update:3:pending']);
 	});

@@ -93,7 +93,7 @@ describe('capacités envoyées selon la participation choisie', () => {
 		expect(capacities(draft)).toEqual([onSite, remote, shared]);
 	});
 
-	it('garde la participation d’un brouillon sans nombre de places', () => {
+	it("garde la participation d'un brouillon sans nombre de places", () => {
 		expect(capacities({ ...complete, format: 'both', shared: true }, 'draft')).toEqual([
 			null,
 			null,
@@ -154,7 +154,7 @@ describe('contrôle de la saisie', () => {
 });
 
 describe('horaire', () => {
-	it('se lit et s’enregistre à l’heure de Paris', () => {
+	it("se lit et s'enregistre à l'heure de Paris", () => {
 		const draft = sessionDraft(slot, trainings);
 		expect([draft.date, draft.time]).toEqual(['2027-01-13', '18:00']);
 		expect(new Date(sessionPayload(draft, 'pending', trainings).start).toISOString()).toBe(
@@ -162,7 +162,7 @@ describe('horaire', () => {
 		);
 	});
 
-	it('annonce le jour et l’heure de fin', () => {
+	it("annonce le jour et l'heure de fin", () => {
 		expect(scheduleLabel({ date: '2027-01-13', time: '18:00', duration: 1.5 })).toBe(
 			'Mercredi 13 janvier 2027, de 18:00 à 19:30'
 		);
