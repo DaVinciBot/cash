@@ -237,10 +237,11 @@ export function isItemEditableByMember(state: ItemState): boolean {
 
 /**
  * États depuis lesquels un membre peut supprimer son item — miroir de la policy items_delete.
- * Un refus reste dans l'historique : seul un item encore en revue se retire.
+ * Un item se retire tant qu'il n'est dans aucune commande : en revue, ou validé
+ * et en attente de regroupement. Un refus reste dans l'historique.
  */
 export function isItemDeletableByMember(state: ItemState): boolean {
-	return state === 'pending_cdp';
+	return state === 'pending_bundled' || state === 'pending_cdp';
 }
 
 /** Un item refusé est terminal, quel que soit l'auteur du refus. */

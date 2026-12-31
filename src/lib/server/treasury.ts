@@ -16,6 +16,33 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 type Client = SupabaseClient<Database>;
 
+/**
+ * `cash.flows` avec `executed_by` (Supabased#66), absente de
+ * `@davincibot/database-types` 4.11. Seuls les accès qui lisent ou écrivent la
+ * colonne passent par ce type : à retirer, avec `flowsTable`, dès la montée de
+ * version qui la publie.
+ */
+type FlowsTable = Database['cash']['Tables']['flows'];
+type DatabaseWithExecutedBy = Omit<Database, 'cash'> & {
+	cash: Omit<Database['cash'], 'Tables'> & {
+		Tables: Omit<Database['cash']['Tables'], 'flows'> & {
+			flows: {
+				Row: FlowsTable['Row'] & { executed_by: string | null };
+				Insert: FlowsTable['Insert'] & { executed_by?: string | null };
+				Update: FlowsTable['Update'] & { executed_by?: string | null };
+				Relationships: FlowsTable['Relationships'];
+			};
+		};
+	};
+};
+
+/** `cash.flows`, colonne `executed_by` comprise. */
+export function flowsTable(supabase: Client) {
+	return (supabase as unknown as SupabaseClient<DatabaseWithExecutedBy>)
+		.schema('cash')
+		.from('flows');
+}
+
 export interface BudgetNode {
 	id: number;
 	name: string;
@@ -351,6 +378,9 @@ export interface Flow {
 	orderState: OrderState | null;
 	/** Budgets sur lesquels la commande d'origine est imputée, avec leur quote-part. */
 	orderBudgets: { name: string; amountTtc: number }[];
+	/** Qui a fait le mouvement ; `null` pour les flux antérieurs à la colonne. */
+	executedBy: string | null;
+	executedByName: string | null;
 }
 
 /**
@@ -368,11 +398,9 @@ export type FlowScope = number | { from: string; to: string } | null;
  * plus pour chaque pièce.
  */
 export async function flowList(supabase: Client, scope: FlowScope): Promise<Flow[]> {
-	let query = supabase
-		.schema('cash')
-		.from('flows')
+	let query = flowsTable(supabase)
 		.select(
-			'id, direction, amount_ttc, occurred_on, label, account_id, fiscal_year_id, budget_id, order_id, origin, is_reconciled, reverses_flow_id'
+			'id, direction, amount_ttc, occurred_on, label, account_id, fiscal_year_id, budget_id, order_id, origin, is_reconciled, reverses_flow_id, executed_by'
 		)
 		.order('occurred_on', { ascending: false })
 		.order('id', { ascending: false });
@@ -414,6 +442,16 @@ export async function flowList(supabase: Client, scope: FlowScope): Promise<Flow
 				])
 			: [{ data: [] }, { data: [] }];
 	const orderStates = new Map((orderRows ?? []).map((o) => [o.id, o.state]));
+
+	// Seuls les exécutants des flux affichés : pas tout l'annuaire.
+	const executorIds = [
+		...new Set(flows.map((f) => f.executed_by).filter((id): id is string => id !== null))
+	];
+	const { data: executorRows } =
+		executorIds.length > 0
+			? await supabase.from('profiles').select('id, username').in('id', executorIds)
+			: { data: [] };
+	const executorNames = new Map((executorRows ?? []).map((p) => [p.id, p.username]));
 	const sharesByOrder = new Map<number, { name: string; amountTtc: number }[]>();
 	for (const share of shareRows ?? []) {
 		sharesByOrder.set(share.order_id, [
@@ -479,7 +517,9 @@ export async function flowList(supabase: Client, scope: FlowScope): Promise<Flow
 		proofs: proofsByFlow.get(f.id) ?? [],
 		fiscalYearClosed: closedYears.has(f.fiscal_year_id),
 		orderState: f.order_id === null ? null : (orderStates.get(f.order_id) ?? null),
-		orderBudgets: f.order_id === null ? [] : (sharesByOrder.get(f.order_id) ?? [])
+		orderBudgets: f.order_id === null ? [] : (sharesByOrder.get(f.order_id) ?? []),
+		executedBy: f.executed_by,
+		executedByName: f.executed_by === null ? null : (executorNames.get(f.executed_by) ?? '—')
 	}));
 }
 

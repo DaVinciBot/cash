@@ -19,18 +19,23 @@
 		budgetId: number | null;
 		orderId: number | null;
 		fiscalYearLabel: string;
+		executedBy: string | null;
 	}
 
 	interface Props {
 		flow: FlowSeed | null;
 		accounts: { id: number; name: string }[];
 		leaves: { id: number; path: string }[];
+		/** Exécutants proposés (cash#111) ; par défaut, l'utilisateur connecté. */
+		members: { id: string; name: string }[];
+		currentUserId: string | null;
 		fiscalYears: PeriodRange[];
 		today: string;
 		onCancel: () => void;
 	}
 
-	let { flow, accounts, leaves, fiscalYears, today, onCancel }: Props = $props();
+	let { flow, accounts, leaves, members, currentUserId, fiscalYears, today, onCancel }: Props =
+		$props();
 
 	const fromOrder = $derived(flow !== null && flow.orderId !== null);
 	let occurredOn = $state(untrack(() => flow?.occurredOn ?? today));
@@ -119,6 +124,19 @@
 			<option value="">— aucun —</option>
 			{#each leaves as leaf (leaf.id)}
 				<option value={leaf.id}>{leaf.path}</option>
+			{/each}
+		</select>
+	</label>
+	<label class="text-dark-light-blue text-xs">
+		Exécuté par
+		<select
+			name="executed_by"
+			class="border-rule-strong bg-dark-blue/60 text-light-blue placeholder:text-muted focus:border-light-blue/70 focus-visible:ring-light-blue/60 mt-1 block rounded-xl border p-2.5 text-sm focus:outline-none focus-visible:ring-2 disabled:opacity-50"
+			value={flow ? (flow.executedBy ?? '') : (currentUserId ?? '')}
+		>
+			<option value="">— non renseigné —</option>
+			{#each members as member (member.id)}
+				<option value={member.id}>{member.name}</option>
 			{/each}
 		</select>
 	</label>

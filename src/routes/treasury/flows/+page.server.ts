@@ -3,7 +3,7 @@ import { rejection } from '#lib/server/audit.js';
 import { currentSchoolYear } from '#lib/server/cash.js';
 import { decimal, text } from '#lib/server/form.js';
 import { budgetLeaves } from '#lib/server/orders.js';
-import { accounts, flowList, periods } from '#lib/server/treasury.js';
+import { accounts, flowList, flowsTable, periods } from '#lib/server/treasury.js';
 import { FLOW_DIRECTIONS, isOrderFinalized, type FlowDirection } from '#lib/types/domain.js';
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
@@ -24,6 +24,7 @@ import type { Actions, PageServerLoad } from './$types';
 // d'écran : elle admet une dérogation explicite, cochée par le trésorier.
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PROOF_TYPES = ['image/png', 'image/jpeg', 'application/pdf'];
 const PROOF_MAX_BYTES = 5 * 1024 * 1024;
 
@@ -63,18 +64,27 @@ export const load: PageServerLoad = async ({ locals, url, depends }) => {
 				: selected.id;
 
 	const year = await currentSchoolYear(locals.supabase);
-	const [flows, accountRows, leaves] = await Promise.all([
+	const [flows, accountRows, leaves, { data: memberRows }, { user }] = await Promise.all([
 		flowList(locals.supabase, scope),
 		accounts(locals.supabase),
 		year
 			? budgetLeaves(locals.supabase, year.id).then((r) => r.leaves)
-			: Promise.resolve([] as Awaited<ReturnType<typeof budgetLeaves>>['leaves'])
+			: Promise.resolve([] as Awaited<ReturnType<typeof budgetLeaves>>['leaves']),
+		// Exécutant d'un mouvement (cash#111) : n'importe quel membre nommé.
+		locals.supabase
+			.from('profiles')
+			.select('id, username')
+			.not('username', 'is', null)
+			.order('username'),
+		locals.safeGetSession()
 	]);
 
 	return {
 		flows,
 		accounts: accountRows,
 		leaves,
+		members: (memberRows ?? []).map((m) => ({ id: m.id, name: m.username ?? '' })),
+		currentUserId: user?.id ?? null,
 		periods: periodRows,
 		view,
 		periodId: selected?.id ?? null,
@@ -92,6 +102,7 @@ function readFlow(form: FormData) {
 	const accountId = Number(form.get('account_id'));
 	const rawBudget = text(form, 'budget_id');
 	const budgetId = rawBudget === '' ? null : Number(rawBudget);
+	const executedBy = text(form, 'executed_by') || null;
 
 	if (!FLOW_DIRECTIONS.includes(direction as FlowDirection)) {
 		return { error: 'Sens du mouvement inconnu.' as const };
@@ -111,6 +122,9 @@ function readFlow(form: FormData) {
 	if (budgetId !== null && !Number.isSafeInteger(budgetId)) {
 		return { error: 'Budget invalide.' as const };
 	}
+	if (executedBy !== null && !UUID.test(executedBy)) {
+		return { error: 'Exécutant invalide.' as const };
+	}
 
 	return {
 		values: {
@@ -119,7 +133,8 @@ function readFlow(form: FormData) {
 			occurred_on: occurredOn,
 			label,
 			account_id: accountId,
-			budget_id: budgetId
+			budget_id: budgetId,
+			executed_by: executedBy
 		}
 	};
 }
@@ -153,10 +168,11 @@ export const actions: Actions = {
 			return fail(400, { message: problem ?? 'Exercice introuvable.' });
 		}
 
-		const { error } = await locals.supabase
-			.schema('cash')
-			.from('flows')
-			.insert({ ...parsed.values, fiscal_year_id: fiscalYear.id, origin: 'manual' });
+		const { error } = await flowsTable(locals.supabase).insert({
+			...parsed.values,
+			fiscal_year_id: fiscalYear.id,
+			origin: 'manual'
+		});
 
 		if (error) {
 			return fail(400, {
@@ -207,9 +223,7 @@ export const actions: Actions = {
 			fiscalYearId = fiscalYear.id;
 		}
 
-		const { error } = await locals.supabase
-			.schema('cash')
-			.from('flows')
+		const { error } = await flowsTable(locals.supabase)
 			.update(
 				fiscalYearId === undefined
 					? parsed.values
