@@ -143,6 +143,9 @@
 						</FilterChip>
 					{/each}
 				</div>
+				<p class="text-dark-light-blue/70 mt-1 text-xs">
+					« autre » pour un achat non technique ou transverse.
+				</p>
 				<input name="tags" type="hidden" value={JSON.stringify(tags)} />
 			</div>
 			<label class="sm:col-span-12">
