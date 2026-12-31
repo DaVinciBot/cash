@@ -7,15 +7,87 @@
 export const ABSENCE_ATTESTATION =
 	'Je certifie que je ne suis pas en alternance et que je ne cherche pas à me faire excuser un cours noté, de sport ou de semaine soft skills.';
 
-export const ABSENCE_STATUSES = ['pending', 'approved', 'refused'] as const;
+/**
+ * cash#142 — attestation que coche le créateur d'une demande pour d'autres
+ * membres : le membre concerné n'a rien à faire.
+ */
+export const ABSENCE_ATTESTATION_FOR_OTHERS =
+	"Je certifie que les membres concernés ne sont pas en alternance et qu'ils ne cherchent pas à se faire excuser un cours noté, de sport ou de semaine soft skills.";
+
+/**
+ * Le circuit, dans l'ordre (cash#141) : le CDP du projet valide ou refuse,
+ * puis le Secrétaire tranche. Un projet `skip_review` (Asso, Bureau…) envoie
+ * directement chez le Secrétaire.
+ */
+export const ABSENCE_STATUSES = [
+	'pending_cdp',
+	'refused_cdp',
+	'pending',
+	'approved',
+	'refused'
+] as const;
 
 export type AbsenceStatus = (typeof ABSENCE_STATUSES)[number];
 
 export const ABSENCE_STATUS_LABELS: Record<AbsenceStatus, string> = {
-	pending: 'En attente',
+	pending_cdp: 'En attente du CDP',
+	refused_cdp: 'Refusée par le CDP',
+	pending: 'En attente du Secrétaire',
 	approved: 'Validée',
 	refused: 'Refusée'
 };
+
+export const ABSENCE_STATUS_CLASSES: Record<AbsenceStatus, string> = {
+	pending_cdp: 'bg-sky-500/15 text-sky-300 ring-sky-500/30',
+	refused_cdp: 'bg-red-500/15 text-red-300 ring-red-500/30',
+	pending: 'bg-amber-500/15 text-amber-300 ring-amber-500/30',
+	approved: 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30',
+	refused: 'bg-red-500/15 text-red-300 ring-red-500/30'
+};
+
+/** États où la demande attend encore quelqu'un : le membre peut l'annuler. */
+export const ABSENCE_OPEN_STATUSES: readonly AbsenceStatus[] = ['pending_cdp', 'pending'];
+
+/** Couple (projet, membre) pour lequel l'utilisateur peut créer une demande. */
+export interface AbsenceTarget {
+	projectId: number;
+	projectName: string;
+	skipReview: boolean;
+	profileId: string;
+	email: string;
+}
+
+/** Projets proposés dans le formulaire, chacun avec les membres que l'on peut y viser. */
+export interface AbsenceProjectChoice {
+	id: number;
+	name: string;
+	skipReview: boolean;
+	members: { id: string; email: string; name: string }[];
+}
+
+/** Regroupe les couples (projet, membre) par projet, dans l'ordre reçu. */
+export function groupTargets(targets: AbsenceTarget[]): AbsenceProjectChoice[] {
+	const byProject = new Map<number, AbsenceProjectChoice>();
+	for (const target of targets) {
+		let project = byProject.get(target.projectId);
+		if (!project) {
+			project = {
+				id: target.projectId,
+				name: target.projectName,
+				skipReview: target.skipReview,
+				members: []
+			};
+			byProject.set(target.projectId, project);
+		}
+		const { firstName, lastName } = nameFromEmail(target.email);
+		project.members.push({
+			id: target.profileId,
+			email: target.email,
+			name: [firstName, lastName].filter(Boolean).join(' ') || target.email
+		});
+	}
+	return [...byProject.values()];
+}
 
 /** Mêmes limites que le bucket `absence-proofs`. */
 export const PROOF_MAX_BYTES = 5 * 1024 * 1024;
@@ -28,6 +100,9 @@ export const PROOF_EXTENSIONS: Record<string, string> = {
 };
 
 export interface AbsenceRequestInput {
+	projectId: string;
+	/** Membres concernés ; le membre lui-même quand il demande pour lui. */
+	requesterIds: string[];
 	date: string;
 	startTime: string;
 	endTime: string;
@@ -55,6 +130,14 @@ function isRealDate(value: string): boolean {
 /** Erreurs par champ ; un objet vide signifie que la demande peut partir. */
 export function absenceRequestErrors(input: AbsenceRequestInput): AbsenceRequestErrors {
 	const errors: AbsenceRequestErrors = {};
+
+	if (!input.projectId) {
+		errors.projectId = "Choisis le projet auquel l'absence est liée.";
+	}
+
+	if (input.requesterIds.length === 0) {
+		errors.requesterIds = 'Choisis au moins un membre.';
+	}
 
 	if (!input.date) {
 		errors.date = "Indique la date de l'absence.";
@@ -86,6 +169,19 @@ export function absenceRequestErrors(input: AbsenceRequestInput): AbsenceRequest
 		errors.attested = "Coche l'attestation pour envoyer la demande.";
 	}
 
+	return errors;
+}
+
+/** Erreurs de la modification d'une demande : le créneau, le motif, rien d'autre. */
+export function absenceEditErrors(
+	input: Pick<AbsenceRequestInput, 'date' | 'startTime' | 'endTime' | 'reason'>
+): AbsenceRequestErrors {
+	const errors = absenceRequestErrors({
+		...input,
+		projectId: '-',
+		requesterIds: ['-'],
+		attested: true
+	});
 	return errors;
 }
 

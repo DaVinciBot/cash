@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+	absenceEditErrors,
 	absenceRequestErrors,
+	groupTargets,
 	isOwnProofPath,
 	nameFromEmail,
 	PROOF_MAX_BYTES,
@@ -14,6 +16,8 @@ import {
 // est donc signalé sous le champ, avant tout envoi.
 describe("validation d'une demande d'excuse", () => {
 	const complete: AbsenceRequestInput = {
+		projectId: '12',
+		requesterIds: ['f0b1…'],
 		date: '2026-11-03',
 		startTime: '08:30',
 		endTime: '12:00',
@@ -27,6 +31,8 @@ describe("validation d'une demande d'excuse", () => {
 
 	it('signale chaque champ obligatoire manquant', () => {
 		const errors = absenceRequestErrors({
+			projectId: '',
+			requesterIds: [],
 			date: '',
 			startTime: '',
 			endTime: '',
@@ -37,7 +43,9 @@ describe("validation d'une demande d'excuse", () => {
 			'attested',
 			'date',
 			'endTime',
+			'projectId',
 			'reason',
+			'requesterIds',
 			'startTime'
 		]);
 	});
@@ -57,6 +65,57 @@ describe("validation d'une demande d'excuse", () => {
 	// On demande souvent l'excuse après coup : le cours est déjà passé.
 	it('accepte une date passée', () => {
 		expect(absenceRequestErrors({ ...complete, date: '2020-01-06' })).toEqual({});
+	});
+});
+
+// cash#141 — une demande en attente du CDP se corrige : créneau et motif
+// seulement, le projet et les membres restent ceux de la création.
+describe("modification d'une demande", () => {
+	it('valide le créneau et le motif, sans projet ni attestation', () => {
+		expect(
+			absenceEditErrors({ date: '2026-11-03', startTime: '08:30', endTime: '12:00', reason: 'TP' })
+		).toEqual({});
+		expect(
+			Object.keys(
+				absenceEditErrors({ date: '', startTime: '10:00', endTime: '09:00', reason: '' })
+			).sort()
+		).toEqual(['date', 'endTime', 'reason']);
+	});
+});
+
+// cash#142 — le formulaire propose les projets, chacun avec ses membres.
+describe('membres proposés', () => {
+	it('regroupe les couples (projet, membre) par projet, dans l’ordre reçu', () => {
+		const target = (projectId: number, profileId: string, email: string) => ({
+			projectId,
+			projectName: projectId === 0 ? 'Asso' : 'Robot',
+			skipReview: projectId === 0,
+			profileId,
+			email
+		});
+		expect(
+			groupTargets([
+				target(0, 'a', 'alice.martin@edu.devinci.fr'),
+				target(3, 'a', 'alice.martin@edu.devinci.fr'),
+				target(3, 'b', 'bob@exemple.fr')
+			])
+		).toEqual([
+			{
+				id: 0,
+				name: 'Asso',
+				skipReview: true,
+				members: [{ id: 'a', email: 'alice.martin@edu.devinci.fr', name: 'Alice Martin' }]
+			},
+			{
+				id: 3,
+				name: 'Robot',
+				skipReview: false,
+				members: [
+					{ id: 'a', email: 'alice.martin@edu.devinci.fr', name: 'Alice Martin' },
+					{ id: 'b', email: 'bob@exemple.fr', name: expect.any(String) as string }
+				]
+			}
+		]);
 	});
 });
 

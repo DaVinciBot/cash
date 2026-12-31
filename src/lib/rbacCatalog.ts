@@ -75,6 +75,7 @@ export const GLOBAL_PERMISSION_LABELS: Record<GlobalPermission, string> = {
 	'infra.environments.access': 'Accéder aux environnements de pré-production',
 	// absences.*
 	'absences.requests.manage.self': "Demander une excuse d'absence",
+	'absences.requests.manage.all': "Demander une excuse pour n'importe quel membre",
 	'absences.requests.review': "Traiter les demandes d'excuse"
 };
 
@@ -126,7 +127,11 @@ const PERMISSION_GROUPS: { title: string; permissions: GlobalPermission[] }[] = 
 	},
 	{
 		title: 'Absences',
-		permissions: ['absences.requests.manage.self', 'absences.requests.review']
+		permissions: [
+			'absences.requests.manage.self',
+			'absences.requests.manage.all',
+			'absences.requests.review'
+		]
 	},
 	{
 		title: 'Commandes',

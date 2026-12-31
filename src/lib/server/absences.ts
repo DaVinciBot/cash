@@ -1,8 +1,10 @@
-// Demandes d'excuse d'absence — contrôle d'accès de la vue Secrétaire.
+// Demandes d'excuse d'absence — contrôle d'accès des vues CDP et Secrétaire, et
+// liste des demandes que l'utilisateur peut créer.
 //
 // Les listes se lisent depuis le navigateur, dans `cash.absence_request_view`
 // (voir `#lib/absenceTable.ts`) : la RLS décide seule de ce que chacun voit.
 
+import type { AbsenceTarget } from '#lib/absences.js';
 import type { Database } from '@davincibot/database-types';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -18,4 +20,23 @@ export async function isReviewer(supabase: Client): Promise<boolean> {
 		p_permission: 'absences.requests.review'
 	});
 	return !error && data;
+}
+
+/**
+ * Couples (projet, membre) pour lesquels l'utilisateur peut créer une demande
+ * (cash#141, cash#142). La base applique la même règle à l'insertion : cette
+ * liste ne fait que proposer ce qui passera. Une erreur vaut liste vide.
+ */
+export async function absenceTargets(supabase: Client): Promise<AbsenceTarget[]> {
+	const { data, error } = await supabase.schema('cash').rpc('absence_request_targets');
+	if (error) {
+		return [];
+	}
+	return data.map((row) => ({
+		projectId: row.project_id,
+		projectName: row.project_name,
+		skipReview: row.skip_review,
+		profileId: row.profile_id,
+		email: row.email
+	}));
 }

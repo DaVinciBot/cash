@@ -19,6 +19,15 @@ async function assertReviewer(supabase: App.Locals['supabase']) {
 
 export const load: PageServerLoad = async ({ locals }) => {
 	await assertReviewer(locals.supabase);
+	// cash#141 — la file se filtre par projet.
+	const { data: projects } = await locals.supabase
+		.from('projects')
+		.select('id, name')
+		.is('archived_at', null)
+		.order('name');
+	return {
+		projects: (projects ?? []).map((project) => ({ id: project.id, name: project.name ?? '' }))
+	};
 };
 
 /** Change le statut d'une demande ; le trigger date et attribue la décision. */
@@ -49,12 +58,15 @@ async function decide(
 	}
 
 	// Le motif est effacé par le trigger hors refus : l'envoyer à `null` ne
-	// sert qu'à rendre l'intention lisible ici.
+	// sert qu'à rendre l'intention lisible ici. Le filtre sur l'état écarte une
+	// demande qui attend encore son CDP (cash#141) : le Secrétaire ne tranche
+	// que ce qu'un CDP a validé, la base le refuse de toute façon.
 	const { data, error: updateError } = await locals.supabase
 		.schema('cash')
 		.from('absence_request')
 		.update({ status, refusal_reason: refusalReason })
 		.eq('id', id)
+		.in('status', ['pending', 'approved', 'refused'])
 		.select('id');
 
 	if (updateError) {
@@ -66,7 +78,9 @@ async function decide(
 		});
 	}
 	if (data.length === 0) {
-		return fail(404, { message: 'Demande introuvable.' });
+		return fail(404, {
+			message: "Demande introuvable, ou encore en attente de la validation d'un CDP."
+		});
 	}
 
 	return { decided: status };
