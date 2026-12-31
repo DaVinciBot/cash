@@ -32,7 +32,7 @@ export type AbsenceStatus = (typeof ABSENCE_STATUSES)[number];
 export const ABSENCE_STATUS_LABELS: Record<AbsenceStatus, string> = {
 	pending_cdp: 'En attente du CDP',
 	refused_cdp: 'Refusée par le CDP',
-	pending: 'En attente du Secrétaire',
+	pending: 'En attente',
 	approved: 'Validée',
 	refused: 'Refusée'
 };
