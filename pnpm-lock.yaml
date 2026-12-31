@@ -18,14 +18,14 @@ importers:
   .:
     dependencies:
       '@davincibot/components':
-        specifier: ^8.3.0
-        version: 8.3.0(@davincibot/database-types@4.13.0)(@davincibot/lib@7.2.0(@davincibot/database-types@4.13.0)(@supabase/ssr@0.12.7(@supabase/supabase-js@2.117.3))(@supabase/supabase-js@2.117.3)(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.2(@typescript-eslint/types@8.71.1))(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1)))(@lucide/svelte@1.52.0(svelte@5.57.2(@typescript-eslint/types@8.71.1)))(@supabase/supabase-js@2.117.3)(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.2(@typescript-eslint/types@8.71.1))(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))
+        specifier: ^8.3.1
+        version: 8.3.1(@davincibot/database-types@4.15.0)(@davincibot/lib@7.3.0(@davincibot/database-types@4.15.0)(@supabase/ssr@0.12.7(@supabase/supabase-js@2.117.3))(@supabase/supabase-js@2.117.3)(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.2(@typescript-eslint/types@8.71.1))(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1)))(@lucide/svelte@1.52.0(svelte@5.57.2(@typescript-eslint/types@8.71.1)))(@supabase/supabase-js@2.117.3)(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.2(@typescript-eslint/types@8.71.1))(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))
       '@davincibot/database-types':
-        specifier: ^4.13.0
-        version: 4.13.0
+        specifier: ^4.15.0
+        version: 4.15.0
       '@davincibot/lib':
-        specifier: ^7.2.0
-        version: 7.2.0(@davincibot/database-types@4.13.0)(@supabase/ssr@0.12.7(@supabase/supabase-js@2.117.3))(@supabase/supabase-js@2.117.3)(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.2(@typescript-eslint/types@8.71.1))(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))
+        specifier: ^7.3.0
+        version: 7.3.0(@davincibot/database-types@4.15.0)(@supabase/ssr@0.12.7(@supabase/supabase-js@2.117.3))(@supabase/supabase-js@2.117.3)(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.2(@typescript-eslint/types@8.71.1))(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))
       '@lucide/svelte':
         specifier: ^1.52.0
         version: 1.52.0(svelte@5.57.2(@typescript-eslint/types@8.71.1))
@@ -216,11 +216,11 @@ packages:
     resolution: {integrity: sha512-OoKoR0f76dCY666JlcbhmVTs2drYj1GUXZTYTcbUgJjh9Nv41aFfZ21bPQTERm5+L5cBDo466NltB2lplS5GBw==}
     engines: {node: '>=20.19.0'}
 
-  '@davincibot/components@8.3.0':
-    resolution: {integrity: sha512-1W0rxsuvTJw3xyAe+yfJ9bAd1/4e5r4FqWgaX/aEltk81RuPbqpMgEAPQg88q7KH8rgj36scJ5+we2srjzgZvQ==, tarball: https://npm.pkg.github.com/download/@davincibot/components/8.3.0/e700ac256b0b2cd290d20dee9dade8b6adaf549e}
+  '@davincibot/components@8.3.1':
+    resolution: {integrity: sha512-YBmlt/TY91jEk4nRnJyL0xoz1jqXaum77HYKXB27kl9/qKiE15DyRh9nJQkTX0TRh5l+9I5Ur5wKdLOgYY4Vzg==, tarball: https://npm.pkg.github.com/download/@davincibot/components/8.3.1/b705449242d565db628e4c6f85cb4e4fba5ee20d}
     peerDependencies:
-      '@davincibot/database-types': ^4.11.0
-      '@davincibot/lib': ^7.1.0
+      '@davincibot/database-types': ^4.15.0
+      '@davincibot/lib': ^7.3.0
       '@lucide/svelte': ^1.52.0
       '@supabase/supabase-js': ^2.117.3
       '@sveltejs/kit': ^3.0.1
@@ -236,13 +236,13 @@ packages:
       globals: '>=15'
       typescript-eslint: '>=8'
 
-  '@davincibot/database-types@4.13.0':
-    resolution: {integrity: sha512-pGWV1oM1xQfOpol+nQ1FgvZ8vnYJwP3WD/4CCkTwBzOzgM7SHg9fzwbiEOCg8OY3+ukzSXncpOowXgLu0GWFqA==, tarball: https://npm.pkg.github.com/download/@davincibot/database-types/4.13.0/e2e4c88b62313f4479dfec8e487b273e9607e3d3}
+  '@davincibot/database-types@4.15.0':
+    resolution: {integrity: sha512-+9+QJbj98zkS3BOnKz0d7g5bqDIDnXgupsJ63Bwdb9TenL8xBl72P5H91uAr9zhzOgk7OU68CosJmzC9947TjQ==, tarball: https://npm.pkg.github.com/download/@davincibot/database-types/4.15.0/a9810c3ce9ad35373a474b5271e7ad666d196b2d}
 
-  '@davincibot/lib@7.2.0':
-    resolution: {integrity: sha512-MtWiy/6MCyS6/KbSX4ebY8vygWqR213xlGvCXqFLSPoYPd8mXp6aNwXbIolBw2MLvK9125f8hp9/8dgoXoAniA==, tarball: https://npm.pkg.github.com/download/@davincibot/lib/7.2.0/e442999f1716709b9c3942b5a35c3765b13b884c}
+  '@davincibot/lib@7.3.0':
+    resolution: {integrity: sha512-UFBS2AkNtRcHGU9pQqJNHO8QOtHShC/UIaS4whtvZfm+Qs9J5s+TuGHDekFo0uoKiqglra5f31grRvWZ8JozCw==, tarball: https://npm.pkg.github.com/download/@davincibot/lib/7.3.0/5e116a18c38b145b87d1feacb35c9201825ef06d}
     peerDependencies:
-      '@davincibot/database-types': ^4.11.0
+      '@davincibot/database-types': ^4.15.0
       '@supabase/ssr': ^0.12.7
       '@supabase/supabase-js': ^2.117.3
       '@sveltejs/kit': ^3.0.1
@@ -2312,10 +2312,10 @@ snapshots:
 
   '@csstools/css-tokenizer@4.0.2': {}
 
-  '@davincibot/components@8.3.0(@davincibot/database-types@4.13.0)(@davincibot/lib@7.2.0(@davincibot/database-types@4.13.0)(@supabase/ssr@0.12.7(@supabase/supabase-js@2.117.3))(@supabase/supabase-js@2.117.3)(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.2(@typescript-eslint/types@8.71.1))(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1)))(@lucide/svelte@1.52.0(svelte@5.57.2(@typescript-eslint/types@8.71.1)))(@supabase/supabase-js@2.117.3)(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.2(@typescript-eslint/types@8.71.1))(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))':
+  '@davincibot/components@8.3.1(@davincibot/database-types@4.15.0)(@davincibot/lib@7.3.0(@davincibot/database-types@4.15.0)(@supabase/ssr@0.12.7(@supabase/supabase-js@2.117.3))(@supabase/supabase-js@2.117.3)(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.2(@typescript-eslint/types@8.71.1))(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1)))(@lucide/svelte@1.52.0(svelte@5.57.2(@typescript-eslint/types@8.71.1)))(@supabase/supabase-js@2.117.3)(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.2(@typescript-eslint/types@8.71.1))(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))':
     dependencies:
-      '@davincibot/database-types': 4.13.0
-      '@davincibot/lib': 7.2.0(@davincibot/database-types@4.13.0)(@supabase/ssr@0.12.7(@supabase/supabase-js@2.117.3))(@supabase/supabase-js@2.117.3)(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.2(@typescript-eslint/types@8.71.1))(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))
+      '@davincibot/database-types': 4.15.0
+      '@davincibot/lib': 7.3.0(@davincibot/database-types@4.15.0)(@supabase/ssr@0.12.7(@supabase/supabase-js@2.117.3))(@supabase/supabase-js@2.117.3)(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.2(@typescript-eslint/types@8.71.1))(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))
       '@lucide/svelte': 1.52.0(svelte@5.57.2(@typescript-eslint/types@8.71.1))
       '@supabase/supabase-js': 2.117.3
       '@sveltejs/kit': 3.7.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.2(@typescript-eslint/types@8.71.1))(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0))
@@ -2333,11 +2333,11 @@ snapshots:
       globals: 17.13.0
       typescript-eslint: 8.71.1(eslint@10.12.0(jiti@2.7.0))(typescript@6.0.3)
 
-  '@davincibot/database-types@4.13.0': {}
+  '@davincibot/database-types@4.15.0': {}
 
-  '@davincibot/lib@7.2.0(@davincibot/database-types@4.13.0)(@supabase/ssr@0.12.7(@supabase/supabase-js@2.117.3))(@supabase/supabase-js@2.117.3)(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.2(@typescript-eslint/types@8.71.1))(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))':
+  '@davincibot/lib@7.3.0(@davincibot/database-types@4.15.0)(@supabase/ssr@0.12.7(@supabase/supabase-js@2.117.3))(@supabase/supabase-js@2.117.3)(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.2(@typescript-eslint/types@8.71.1))(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))':
     dependencies:
-      '@davincibot/database-types': 4.13.0
+      '@davincibot/database-types': 4.15.0
       '@supabase/ssr': 0.12.7(@supabase/supabase-js@2.117.3)
       '@supabase/supabase-js': 2.117.3
       '@sveltejs/kit': 3.7.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.2(@typescript-eslint/types@8.71.1))(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0)))(svelte@5.57.2(@typescript-eslint/types@8.71.1))(typescript@6.0.3)(vite@8.4.5(@types/node@26.6.4)(jiti@2.7.0))
