@@ -133,18 +133,31 @@ export const load: PageServerLoad = async ({ depends, locals }) => {
 		)
 	);
 
-	// CMD-F-05 : inciter à passer par les partenaires. Les domaines servent déjà à
-	// reconnaître un partenariat dans un lien (TRESO-F-12) ; les afficher ici
-	// suffit à orienter la saisie, sans moteur de suggestion (CMD-F-07, jalon 9).
-	const { data: partnerships } = schoolYear
+	// CMD-F-05 : inciter à passer par les partenaires, et dire ce qu'ils apportent
+	// (#139). Un accord se renégocie chaque année : seuls ceux de l'année en cours
+	// valent encore, et un partenaire reconduit a une fiche par année — tout
+	// afficher doublerait les noms et présenterait d'anciennes remises comme
+	// acquises.
+	//
+	// Le bloc n'est qu'une information : si la lecture échoue, la page reste
+	// utilisable sans lui, comme pour les codes promo — le membre doit pouvoir
+	// demander son composant.
+	const { data: partnershipRows } = schoolYear
 		? await locals.supabase
 				.schema('cash')
 				.from('partnerships')
-				.select('name, domains')
+				.select('id, name, domains, benefits')
 				.eq('school_year_id', schoolYear.id)
 				.is('archived_at', null)
 				.order('name')
 		: { data: [] };
+
+	const partnerships = (partnershipRows ?? []).map((partnership) => ({
+		id: partnership.id,
+		name: partnership.name,
+		domains: partnership.domains,
+		benefits: partnership.benefits
+	}));
 
 	return {
 		projects: projects.map((p, i) => ({
@@ -154,7 +167,7 @@ export const load: PageServerLoad = async ({ depends, locals }) => {
 		})),
 		memberCampus,
 		schoolYear,
-		partnerships: partnerships ?? [],
+		partnerships,
 		// #100 — le trésorier peut valider sa demande en urgence dès l'envoi.
 		treasurer,
 		// #98 — les codes en cours, pour avertir dès qu'un lien vise leur site.

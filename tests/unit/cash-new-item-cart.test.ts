@@ -28,7 +28,8 @@ const data = {
 	],
 	memberCampus: 'nantes' as const,
 	schoolYear: { id: 1, closedAt: null },
-	partnerships: []
+	partnerships: [],
+	promoCodes: []
 };
 
 function mountPage(pageData: unknown = data) {
@@ -168,5 +169,62 @@ describe('panier de création de commande', () => {
 			?.click();
 		flushSync();
 		expect(normalise(target.textContent)).toContain('Reste après ce panier : 40,00 €');
+	});
+
+	it('affiche les avantages du partenaire correspondant au domaine du lien', () => {
+		const target = mountPage({
+			...data,
+			partnerships: [
+				{
+					id: 1,
+					name: 'Mouser',
+					domains: ['mouser'],
+					benefits: '15 % de remise sur le catalogue'
+				}
+			]
+		});
+		fill(target, 'link', 'https://eu.mouser.com/catalog');
+
+		expect(target.textContent).toContain('Partenaire : Mouser');
+		expect(target.textContent).toContain('15 % de remise sur le catalogue');
+		expect(target.querySelector('button[aria-label="Avantages chez Mouser"]')).not.toBeNull();
+	});
+
+	it('rapproche le partenaire par domaine enregistrable, comme items.domain', () => {
+		const target = mountPage({
+			...data,
+			partnerships: [
+				// Un sous-domaine n'est pas le marchand : « eu » ne doit pas l'emporter.
+				{ id: 2, name: 'Faux', domains: ['eu'], benefits: null },
+				{ id: 1, name: 'Mouser', domains: ['mouser'], benefits: null }
+			]
+		});
+		fill(target, 'link', 'https://eu.mouser.com/catalog');
+		expect(target.textContent).toContain('Partenaire : Mouser');
+		expect(target.textContent).not.toContain('Partenaire : Faux');
+
+		fill(target, 'link', 'https://www.mouser.co.uk/catalog');
+		expect(target.textContent).toContain('Partenaire : Mouser');
+
+		fill(target, 'link', 'https://mouser-avis.example.com');
+		expect(target.textContent).not.toContain('Partenaire :');
+	});
+
+	it('affiche les avantages des partenaires de l’année sans exiger de lien correspondant', () => {
+		const target = mountPage({
+			...data,
+			partnerships: [
+				{
+					id: 1,
+					name: 'Mouser',
+					domains: ['mouser'],
+					benefits: '15 % de remise sur le catalogue'
+				}
+			]
+		});
+
+		expect(target.textContent).toContain('Profitez des avantages négociés');
+		expect(target.textContent).toContain('15 % de remise sur le catalogue');
+		expect(target.querySelector<HTMLInputElement>('input[name="link"]')?.value).toBe('');
 	});
 });

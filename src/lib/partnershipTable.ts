@@ -5,7 +5,7 @@
 import type { DBInfo } from '@davincibot/components';
 import { getSupabaseBrowserClient } from '@davincibot/lib/supabase';
 
-const PARTNERSHIP_KEY = 'id,name,school_year_id,domains,account_id,notes,archived_at';
+const PARTNERSHIP_KEY = 'id,name,school_year_id,domains,account_id,benefits,archived_at';
 
 export const ACTIVE_PARTNERSHIPS_DB: DBInfo = {
 	schema: 'cash',
@@ -27,7 +27,7 @@ interface PartnershipDbRow {
 	school_year_id: number;
 	domains: string[];
 	account_id: number | null;
-	notes: string | null;
+	benefits: string | null;
 	archived_at: string | null;
 }
 
@@ -38,7 +38,7 @@ export interface PartnershipRow {
 	domains: string[];
 	accountName: string | null;
 	accountBalance: number | null;
-	notes: string | null;
+	benefits: string | null;
 	archivedAt: string | null;
 }
 
@@ -72,7 +72,7 @@ export async function parsePartnershipRows(rows: unknown[]): Promise<Partnership
 		domains: row.domains,
 		accountName: row.account_id === null ? null : (accountNames.get(row.account_id) ?? null),
 		accountBalance: row.account_id === null ? null : (accountBalances.get(row.account_id) ?? null),
-		notes: row.notes,
+		benefits: row.benefits,
 		archivedAt: row.archived_at
 	}));
 }
