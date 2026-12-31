@@ -1,3 +1,4 @@
+import { rolesAwaitingMfa } from '#lib/server/mfaRequirement.js';
 import type { Campus, UserProfile, UserProject } from '@davincibot/lib';
 import {
 	ADMIN_MENU,
@@ -48,17 +49,21 @@ type ProjectRoleCatalogue = Map<string, ProjectPermission[]>;
  *
  * Le calcul reprend `has_project_permission()` : permissions du rôle projet,
  * plus les overrides additifs portés par la ligne `member_of`.
+ *
+ * `awaitingMfa` : rôles que la base ignore tant que le compte n'a pas de second
+ * facteur. Les compter ici ouvrirait des écrans dont chaque requête échouerait.
  */
 function resolveEffectivePermissions(
 	data: ProfileRow,
-	projectRoles: ProjectRoleCatalogue
+	projectRoles: ProjectRoleCatalogue,
+	awaitingMfa: ReadonlySet<string>
 ): EffectivePermission[] {
 	const set = new Set<EffectivePermission>();
 	for (const p of data.permissions ?? []) {
 		set.add(p);
 	}
 	for (const assignment of data.profile_global_roles) {
-		if (assignment.revoked_at) {
+		if (assignment.revoked_at || awaitingMfa.has(assignment.role)) {
 			continue;
 		}
 		for (const p of assignment.global_roles?.permissions ?? []) {
@@ -79,7 +84,7 @@ function resolveEffectivePermissions(
 	return [...set];
 }
 
-export const load: LayoutServerLoad = async ({ locals, cookies, depends, url }) => {
+export const load: LayoutServerLoad = async ({ locals, depends, url }) => {
 	depends('cash:session');
 
 	const { safeGetSession, supabase } = locals;
@@ -92,9 +97,10 @@ export const load: LayoutServerLoad = async ({ locals, cookies, depends, url }) 
 	let userProfile: UserProfile | null = null;
 	let permissions: EffectivePermission[] = [];
 	let menu = filterMenuByPermissions(ADMIN_MENU, []);
+	let mfaRequired = false;
 
 	if (user?.id) {
-		const [profileResult, { data: projectRoleRows }] = await Promise.all([
+		const [profileResult, { data: projectRoleRows }, awaitingMfa] = await Promise.all([
 			supabase
 				.from('profiles')
 				.select(
@@ -102,8 +108,10 @@ export const load: LayoutServerLoad = async ({ locals, cookies, depends, url }) 
 				)
 				.eq('id', user.id)
 				.single<ProfileRow>(),
-			supabase.from('project_role_permissions').select('role, permissions')
+			supabase.from('project_role_permissions').select('role, permissions'),
+			rolesAwaitingMfa(supabase)
 		]);
+		mfaRequired = awaitingMfa.length > 0;
 
 		const projectRoles: ProjectRoleCatalogue = new Map(
 			(projectRoleRows ?? []).map((row) => [row.role, row.permissions])
@@ -111,7 +119,7 @@ export const load: LayoutServerLoad = async ({ locals, cookies, depends, url }) 
 
 		const { data, error } = profileResult;
 		if (!error) {
-			permissions = resolveEffectivePermissions(data, projectRoles);
+			permissions = resolveEffectivePermissions(data, projectRoles, new Set(awaitingMfa));
 
 			// Un rattachement se révoque, il ne se supprime pas : sans ce filtre un
 			// ancien membre continuerait de voir le projet qu'il a quitté.
@@ -184,9 +192,9 @@ export const load: LayoutServerLoad = async ({ locals, cookies, depends, url }) 
 		// Jamais de token dans les données de page : le navigateur passe par /api/session/token.
 		session: { id: session.id, expires_at: session.expires_at, user_id: session.user_id },
 		user,
-		cookies: cookies.getAll(),
 		userProfile,
 		permissions,
+		mfaRequired,
 		menu
 	};
 };

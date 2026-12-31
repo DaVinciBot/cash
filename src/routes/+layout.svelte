@@ -13,7 +13,7 @@
 	import { onDestroy, untrack, type Snippet } from 'svelte';
 	import type { PageData } from './$types';
 	import { Button, DevRbacPanel, SideBar } from '@davincibot/components';
-	import { Menu, Plus } from '@lucide/svelte';
+	import { Menu, Plus, ShieldAlert } from '@lucide/svelte';
 	import SettingsModal from '#lib/components/settings/SettingsModal.svelte';
 	import UserBadge from '#lib/components/share/UserBadge.svelte';
 	import '../app.css';
@@ -132,6 +132,25 @@
 	<SideBar menu={__menu} {open} />
 
 	<main class="min-h-screen p-4 pt-20 md:ml-64">
+		{#if data.mfaRequired}
+			<div
+				class="border-rule bg-surface-modal mb-4 flex flex-wrap items-center gap-3 rounded-xl border p-4"
+				role="alert"
+			>
+				<ShieldAlert class="size-5 shrink-0 text-amber-400" />
+				<p class="m-0 flex-1 text-sm">
+					Votre rôle exige une double authentification. Activez la vérification par e-mail pour
+					retrouver vos droits.
+				</p>
+				<Button
+					onclick={() => {
+						openSettings('securite');
+					}}
+					size="md"
+					variant="primary">Activer</Button
+				>
+			</div>
+		{/if}
 		{@render children?.()}
 	</main>
 
