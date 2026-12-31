@@ -24,6 +24,12 @@
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
 	const order = $derived(data.order);
+	// #147 — même libellé que la liste : site marchand ou « Plusieurs sites ».
+	const heading = $derived(
+		order.merchant
+			? `Commande #${String(order.id)} · ${order.merchant}`
+			: `Commande #${String(order.id)}`
+	);
 	const leaves = $derived(data.leaves);
 	const editable = $derived(isOrderEditable(order.state));
 
@@ -90,7 +96,7 @@
 	}
 </script>
 
-<svelte:head><title>Commande #{order.id} — DaVinciBot</title></svelte:head>
+<svelte:head><title>{heading} — DaVinciBot</title></svelte:head>
 
 <section class="mx-auto max-w-5xl">
 	<a class="text-dark-light-blue hover:text-light-blue text-sm" href={resolve('/orders')}
@@ -98,7 +104,7 @@
 	>
 
 	<header class="mt-3 mb-6 flex flex-wrap items-center gap-3">
-		<h1 class="text-2xl font-bold text-white">Commande #{order.id}</h1>
+		<h1 class="text-2xl font-bold text-white">{heading}</h1>
 		<StateBadge badge={ORDER_STATE_BADGES[order.state]} icon={ORDER_STATE_ICONS[order.state]} />
 		{#if order.campus}
 			<StateBadge badge={CAMPUS_BADGES[order.campus]} icon={CAMPUS_ICONS[order.campus]} />
