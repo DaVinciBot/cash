@@ -3,6 +3,7 @@
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import CampusBadge from '#lib/components/cash/CampusBadge.svelte';
+	import ItemName from '#lib/components/cash/ItemName.svelte';
 	import ConfirmDialog from '#lib/components/cash/ConfirmDialog.svelte';
 	import HistoryTimeline from '#lib/components/cash/HistoryTimeline.svelte';
 	import ItemStateBadge from '#lib/components/cash/ItemStateBadge.svelte';
@@ -515,18 +516,7 @@
 				<div class="flex flex-wrap items-start justify-between gap-3">
 					<div class="min-w-0 flex-1">
 						<div class="flex flex-wrap items-center gap-2">
-							{#if item.link}
-								<!-- eslint-disable svelte/no-navigation-without-resolve -- URL marchande externe -->
-								<a
-									class="truncate font-medium text-white hover:underline"
-									href={item.link}
-									rel="noopener noreferrer"
-									target="_blank">{item.name}</a
-								>
-								<!-- eslint-enable svelte/no-navigation-without-resolve -->
-							{:else}
-								<span class="truncate font-medium text-white">{item.name}</span>
-							{/if}
+							<ItemName name={item.name} link={item.link} />
 							<ItemStateBadge state={item.state} />
 							<CampusBadge campus={item.campus} />
 						</div>

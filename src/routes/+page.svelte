@@ -4,6 +4,7 @@
 	import { invalidate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import CampusBadge from '#lib/components/cash/CampusBadge.svelte';
+	import ItemName from '#lib/components/cash/ItemName.svelte';
 	import ItemStateBadge from '#lib/components/cash/ItemStateBadge.svelte';
 	import UndoToast from '#lib/components/cash/UndoToast.svelte';
 	import { UndoQueue } from '#lib/undoQueue.svelte.js';
@@ -144,18 +145,7 @@
 					<div class="flex flex-wrap items-start justify-between gap-3">
 						<div class="min-w-0 flex-1">
 							<div class="flex flex-wrap items-center gap-2">
-								{#if item.link}
-									<!-- eslint-disable svelte/no-navigation-without-resolve -- URL marchande externe saisie par le membre, hors routes de l'app -->
-									<a
-										class="truncate font-medium text-white hover:underline"
-										href={item.link}
-										rel="noopener noreferrer"
-										target="_blank">{item.name}</a
-									>
-									<!-- eslint-enable svelte/no-navigation-without-resolve -->
-								{:else}
-									<span class="truncate font-medium text-white">{item.name}</span>
-								{/if}
+								<ItemName name={item.name} link={item.link} />
 								<ItemStateBadge state={item.state} />
 								<CampusBadge campus={item.campus} />
 							</div>
