@@ -72,6 +72,7 @@ describe("permissions des demandes d'excuse", () => {
 		const absences = buildPermissionCategories().Absences ?? [];
 		expect(absences.map((entry) => entry.value)).toEqual([
 			'absences.requests.manage.self',
+			'absences.requests.manage.all',
 			'absences.requests.review'
 		]);
 	});
