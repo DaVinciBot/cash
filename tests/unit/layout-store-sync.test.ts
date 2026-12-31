@@ -33,7 +33,7 @@ const profile: UserProfile = {
 const layoutData = {
 	session: { access_token: '', refresh_token: '' },
 	user: null,
-	cookies: [],
+	mfaRequired: false,
 	userProfile: profile,
 	permissions: [],
 	menu: [{ title: 'Mes commandes', uri: '/admin', icon: 'home-outline' }]
