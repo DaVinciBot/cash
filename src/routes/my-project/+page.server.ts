@@ -14,7 +14,7 @@ import type { PageServerLoad } from './$types';
 // appartient à une année scolaire (TRESO-F-03), et la consultation du budget
 // clos de l'an dernier est une demande légitime.
 
-export const load: PageServerLoad = async ({ locals, url, depends }) => {
+export const load: PageServerLoad = async ({ locals, url, depends, parent }) => {
 	depends('cash:my-project');
 
 	const { user } = await locals.safeGetSession();
@@ -45,7 +45,13 @@ export const load: PageServerLoad = async ({ locals, url, depends }) => {
 			: (current?.id ?? schoolYears.at(0)?.id ?? null);
 
 	return {
-		projects: await projectOverviews(locals.supabase, user.id, schoolYearId),
+		// cash#149 — Asso (rattachement automatique) n'apparaît qu'à la trésorerie.
+		projects: await projectOverviews(
+			locals.supabase,
+			user.id,
+			schoolYearId,
+			(await parent()).permissions
+		),
 		schoolYears,
 		schoolYearId
 	};

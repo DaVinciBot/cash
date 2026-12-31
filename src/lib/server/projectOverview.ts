@@ -164,6 +164,32 @@ export function attachProjectItems(
 }
 
 /**
+ * Retire les projets à rattachement automatique (Asso, cash#55) d'une liste de
+ * périmètre (cash#149). Seule la trésorerie (`finance.read`) les garde : pour
+ * les autres membres, Asso n'est pas un projet dont ils ont la charge.
+ */
+export function withoutAutoMembershipProjects(
+	projects: ScopedProject[],
+	autoMembershipIds: ReadonlySet<number>,
+	permissions: readonly string[]
+): ScopedProject[] {
+	if (permissions.includes('finance.read')) {
+		return projects;
+	}
+	return projects.filter((project) => !autoMembershipIds.has(project.id));
+}
+
+/** Identifiants des projets à rattachement automatique (Asso). */
+async function autoMembershipProjectIds(supabase: Client): Promise<Set<number>> {
+	// Colonne absente des types générés : filtre par chaîne, comme le layout.
+	const { data } = await supabase
+		.from('projects')
+		.select('id')
+		.filter('auto_membership', 'eq', true);
+	return new Set((data ?? []).map((project) => project.id));
+}
+
+/**
  * Suivi des projets du membre connecté, pour l'année scolaire demandée.
  *
  * `schoolYearId` à `null` — aucune année ouverte — rend les stats vides plutôt
@@ -173,13 +199,21 @@ export function attachProjectItems(
 export async function projectOverviews(
 	supabase: Client,
 	profileId: string,
-	schoolYearId: number | null
+	schoolYearId: number | null,
+	/** Permissions effectives du membre : sans `finance.read`, Asso est masqué (cash#149). */
+	permissions: readonly string[]
 ): Promise<ProjectOverviewWithItems[]> {
-	const [budgetProjects, statsProjects, ordersProjects] = await Promise.all([
+	const [budgetAll, statsAll, ordersAll, autoIds] = await Promise.all([
 		projectsWithPermission(supabase, profileId, 'finance.budget.read.project'),
 		projectsWithPermission(supabase, profileId, 'stats.read.project'),
-		projectsWithPermission(supabase, profileId, 'orders.read.project')
+		projectsWithPermission(supabase, profileId, 'orders.read.project'),
+		permissions.includes('finance.read')
+			? Promise.resolve(new Set<number>())
+			: autoMembershipProjectIds(supabase)
 	]);
+	const budgetProjects = withoutAutoMembershipProjects(budgetAll, autoIds, permissions);
+	const statsProjects = withoutAutoMembershipProjects(statsAll, autoIds, permissions);
+	const ordersProjects = withoutAutoMembershipProjects(ordersAll, autoIds, permissions);
 
 	if (budgetProjects.length === 0 && statsProjects.length === 0) {
 		return [];
