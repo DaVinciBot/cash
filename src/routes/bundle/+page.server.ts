@@ -2,7 +2,12 @@ import { rejection } from '#lib/server/audit.js';
 import { currentSchoolYear } from '#lib/server/cash.js';
 import { fastTrackItems, fastTracks } from '#lib/server/fastTrack.js';
 import { text, textAll } from '#lib/server/form.js';
-import { allocateDefaultLeaves, bundlingQueue, draftOrders } from '#lib/server/orders.js';
+import {
+	allocateDefaultLeaves,
+	bundlingQueue,
+	draftOrders,
+	orderList
+} from '#lib/server/orders.js';
 import { refusalReasonError } from '#lib/types/domain.js';
 import { resolve } from '$app/paths';
 import { error, fail, redirect } from '@sveltejs/kit';
@@ -20,12 +25,13 @@ function selectedIds(form: FormData): number[] {
 export const load: PageServerLoad = async ({ locals, depends }) => {
 	depends('cash:bundle');
 
-	const [items, upcoming, year, drafts] = await Promise.all([
+	const [items, upcoming, year, drafts, orders] = await Promise.all([
 		bundlingQueue(locals.supabase),
 		// #62 — ce que les CDP n'ont pas encore validé : les décaissements à venir.
 		bundlingQueue(locals.supabase, 'pending_cdp'),
 		currentSchoolYear(locals.supabase),
-		draftOrders(locals.supabase)
+		draftOrders(locals.supabase),
+		orderList(locals.supabase)
 	]);
 
 	// #100 — un item validé en urgence garde son badge jusque dans la file.
@@ -38,6 +44,11 @@ export const load: PageServerLoad = async ({ locals, depends }) => {
 		items: items.map((item) => ({ ...item, fastTrack: traces.get(item.id) ?? null })),
 		upcoming,
 		drafts,
+		// #53 — les commandes à faire avancer, sur la même page que la file : le
+		// trésorier passe, réceptionne et regroupe sans changer d'onglet.
+		activeOrders: orders.filter(
+			(order) => order.state === 'pending_treso' || order.state === 'pending_delivery'
+		),
 		schoolYearLabel: year?.label ?? null
 	};
 };
