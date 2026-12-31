@@ -26,9 +26,8 @@ jobs:
   deploy-staging:
     name: Deploy Staging
     if: inputs.environment == 'staging'
-    uses: DaVinciBot/shared-workflows/.github/workflows/deploy.yml@v7.2.0
+    uses: DaVinciBot/shared-workflows/.github/workflows/deploy.yml@v8.0.0
     with:
-      runner: '["ubuntu-latest"]'
       environment: staging
       image_tag: ${{ inputs.image_tag }}
       health_url: https://staging.davincibot.fr/admin/health
@@ -37,9 +36,8 @@ jobs:
   deploy-prod:
     name: Deploy Prod
     if: inputs.environment == 'prod'
-    uses: DaVinciBot/shared-workflows/.github/workflows/deploy.yml@v7.2.0
+    uses: DaVinciBot/shared-workflows/.github/workflows/deploy.yml@v8.0.0
     with:
-      runner: '["ubuntu-latest"]'
       environment: prod
       image_tag: ${{ inputs.image_tag }}
       health_url: https://davincibot.fr/admin/health

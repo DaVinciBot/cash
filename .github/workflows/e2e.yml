@@ -2,9 +2,9 @@ name: E2E
 
 on:
   push:
-    branches: [staging, main, master]
+    branches: [staging, main]
   pull_request:
-    branches: [staging, main, master, 'release/**', 'hotfix/**']
+    branches: [staging, main]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -16,9 +16,14 @@ permissions:
 jobs:
   e2e:
     name: Playwright
-    uses: DaVinciBot/shared-workflows/.github/workflows/e2e.yml@v7.2.0
+    uses: DaVinciBot/shared-workflows/.github/workflows/e2e.yml@v8.0.0
     secrets: inherit
     with:
-      runner: '["ubuntu-latest"]'
       pnpm_version: 11.5.2
       node_version_file: .nvmrc
+      # Valeurs factices : le serveur de preview refuse de démarrer sans elles.
+      # Jamais de secret ici.
+      env: |
+        PUBLIC_SUPABASE_URL=https://example.supabase.co
+        PUBLIC_SUPABASE_PUBLISHABLE_KEY=dummy
+        SUPABASE_SECRET_KEY=dummy
